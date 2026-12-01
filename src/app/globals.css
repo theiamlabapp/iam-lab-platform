@@ -97,14 +97,37 @@
   .animate-fade-up {
     animation: iamFadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  .animate-marquee {
+    animation: iamPlatformMarquee 32s linear infinite;
+  }
+}
+
+@keyframes iamPlatformMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-headline-glow,
   .animate-glow-aura,
-  .animate-fade-up {
+  .animate-fade-up,
+  .animate-marquee {
     animation: none;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .drawer-scroll {

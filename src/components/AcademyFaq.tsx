@@ -32,7 +32,7 @@ const DEFAULT_FAQS: FaqItem[] = [
   {
     question: "Where can I access books and resources?",
     answer:
-      "Guides and digital learning resources are available directly through The IAM Lab's Selar store at https://selar.com/m/chiemezie-uzoma1.",
+      "Guides and digital learning resources are available directly through The IAM Lab's bookstore at https://selar.com/m/TheIAMLab.",
   },
 ];
 

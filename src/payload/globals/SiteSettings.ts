@@ -78,24 +78,24 @@ export const SiteSettings: GlobalConfig = {
             {
               name: "headerCtaLabel",
               type: "text",
-              defaultValue: "Talk to an IAM Specialist",
+              defaultValue: "Talk to us",
               label: "Header Primary CTA Button Text",
             },
             {
               name: "footerCopyrightSuffix",
               type: "text",
-              defaultValue: "All rights reserved.",
+              defaultValue: "Working internationally from the United Kingdom and Nigeria.",
               label: "Footer Copyright Suffix Text",
             },
             {
               name: "navLinks",
               type: "json",
               defaultValue: [
-                { label: "Home", href: "/", visible: true },
+                { label: "For Organisations", href: "/for-organisations", visible: true },
+                { label: "For Professionals", href: "/for-professionals", visible: true },
+                { label: "Books", href: "/books", visible: true },
+                { label: "Talent and Partnerships", href: "/talent-and-partnerships", visible: true },
                 { label: "About", href: "/about", visible: true },
-                { label: "Services & Solutions", href: "/services", visible: true },
-                { label: "IAM Academy", href: "/academy", visible: true },
-                { label: "Contact", href: "/contact", visible: true },
               ],
               label: "Website Navigation Menu",
               admin: {
@@ -133,21 +133,20 @@ export const SiteSettings: GlobalConfig = {
             {
               name: "location",
               type: "text",
-              defaultValue: "London, United Kingdom",
-              label: "Headquarters City / Region",
+              defaultValue: "United Kingdom · Nigeria · Online Worldwide",
+              label: "Operating Presence",
             },
             {
               name: "address",
               type: "text",
-              defaultValue: "128 City Road, London, EC1V 2NX, United Kingdom",
-              label: "Official Registered Street Address",
+              defaultValue: "United Kingdom · Nigeria · Online Worldwide",
+              label: "Regional Location Label",
             },
             {
               name: "mapEmbedUrl",
               type: "text",
-              defaultValue:
-                "https://maps.google.com/maps?q=128+City+Road,+London,+EC1V+2NX,+United+Kingdom&t=m&z=16&ie=UTF8&iwloc=&output=embed",
-              label: "Google Maps Embed URL",
+              defaultValue: "",
+              label: "Optional Map Embed URL (Unused on simplified Contact page)",
             },
           ],
         },
@@ -160,7 +159,7 @@ export const SiteSettings: GlobalConfig = {
               name: "selarStoreUrl",
               type: "text",
               required: true,
-              defaultValue: "https://selar.com/m/chiemezie-uzoma1",
+              defaultValue: "https://selar.com/m/TheIAMLab",
               label: "Official Selar Bookstore URL",
             },
             {

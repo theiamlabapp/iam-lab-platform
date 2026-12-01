@@ -23,8 +23,7 @@ const client = new Client({
   ssl: { rejectUnauthorized: false },
 });
 
-const DEFAULT_MAP_EMBED =
-  "https://maps.google.com/maps?q=128+City+Road,+London,+EC1V+2NX,+United+Kingdom&t=m&z=16&ie=UTF8&iwloc=&output=embed";
+const DEFAULT_MAP_EMBED = "";
 
 async function migrate() {
   await client.connect();
@@ -80,15 +79,15 @@ async function migrate() {
 
   // 5. Site settings enhancements & deduplication (single authoritative row)
   await client.query(`
-    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS address TEXT DEFAULT '128 City Road, London, EC1V 2NX, United Kingdom';
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS address TEXT DEFAULT 'United Kingdom · Nigeria · Online Worldwide';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT '+44 20 8090 1234';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS whatsapp_number VARCHAR(64) DEFAULT '+234 803 865 2760';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS map_embed_url TEXT;
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS logo_light_url TEXT DEFAULT '/brand/the-iam-lab-logo-light.png';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS logo_dark_url TEXT DEFAULT '/brand/the-iam-lab-logo-dark.png';
-    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS header_cta_label TEXT DEFAULT 'Talk to an IAM Specialist';
-    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS footer_copyright_suffix TEXT DEFAULT 'All rights reserved.';
-    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS nav_links JSONB DEFAULT '[{"label":"Home","href":"/","visible":true},{"label":"About","href":"/about","visible":true},{"label":"Services & Solutions","href":"/services","visible":true},{"label":"IAM Academy","href":"/academy","visible":true},{"label":"Contact","href":"/contact","visible":true}]'::jsonb;
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS header_cta_label TEXT DEFAULT 'Talk to us';
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS footer_copyright_suffix TEXT DEFAULT 'Working internationally from the United Kingdom and Nigeria.';
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS nav_links JSONB DEFAULT '[{"label":"For Organisations","href":"/for-organisations","visible":true},{"label":"For Professionals","href":"/for-professionals","visible":true},{"label":"Books","href":"/books","visible":true},{"label":"Talent and Partnerships","href":"/talent-and-partnerships","visible":true},{"label":"About","href":"/about","visible":true}]'::jsonb;
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS instagram_url TEXT DEFAULT '';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS facebook_url TEXT DEFAULT '';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS tiktok_url TEXT DEFAULT '';

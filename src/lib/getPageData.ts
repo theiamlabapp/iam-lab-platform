@@ -93,26 +93,28 @@ export function resolveCtaHref(
   if (label === "talk to an iam specialist" || href.toLowerCase() === "whatsapp") {
     return whatsappHref;
   }
+  if (label === "talk to us" && !href) {
+    return "/contact";
+  }
   return href || fallback;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   company_name: "The IAM Lab",
-  tagline: "Secure identities. Simplify access. Strengthen your business.",
+  tagline: "Identity security, automation and IAM education.",
   official_email: "info@theiamlab.com",
-  location: "London, United Kingdom",
-  address: "128 City Road, London, EC1V 2NX, United Kingdom",
+  location: "United Kingdom · Nigeria · Online Worldwide",
+  address: "United Kingdom · Nigeria · Online Worldwide",
   phone: "+44 20 8090 1234",
   whatsapp_number: OFFICIAL_WHATSAPP_FALLBACK,
-  map_embed_url:
-    "https://maps.google.com/maps?q=128+City+Road,+London,+EC1V+2NX,+United+Kingdom&t=m&z=16&ie=UTF8&iwloc=&output=embed",
-  selar_store_url: "https://selar.com/m/chiemezie-uzoma1",
-  linkedin_url: "",
+  map_embed_url: "",
+  selar_store_url: "https://selar.com/m/TheIAMLab",
+  linkedin_url: "https://www.linkedin.com/company/the-iam-lab/?viewAsMember=true",
   instagram_url: "",
   twitter_url: "",
   facebook_url: "",
   tiktok_url: "",
-  youtube_url: "",
+  youtube_url: "https://youtu.be/zcTk29QbK88?si=3J3jzt6LH9cRCtRz",
   show_instagram: true,
   show_facebook: true,
   show_tiktok: true,
@@ -121,14 +123,14 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   show_youtube: true,
   logo_light_url: "/brand/the-iam-lab-logo-light.png",
   logo_dark_url: "/brand/the-iam-lab-logo-dark.png",
-  header_cta_label: "Talk to an IAM Specialist",
-  footer_copyright_suffix: "All rights reserved.",
+  header_cta_label: "Talk to us",
+  footer_copyright_suffix: "Working internationally from the United Kingdom and Nigeria.",
   nav_links: [
-    { label: "Home", href: "/", visible: true },
+    { label: "For Organisations", href: "/for-organisations", visible: true },
+    { label: "For Professionals", href: "/for-professionals", visible: true },
+    { label: "Books", href: "/books", visible: true },
+    { label: "Talent and Partnerships", href: "/talent-and-partnerships", visible: true },
     { label: "About", href: "/about", visible: true },
-    { label: "Services & Solutions", href: "/services", visible: true },
-    { label: "IAM Academy", href: "/academy", visible: true },
-    { label: "Contact", href: "/contact", visible: true },
   ],
   recaptcha_enabled: false,
   recaptcha_version: "v2_checkbox",

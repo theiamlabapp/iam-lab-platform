@@ -1,20 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  BookOpenCheck,
+  Bot,
+  Compass,
+  GraduationCap,
   KeyRound,
-  Layers,
-  Network,
-  ShieldAlert,
+  LockKeyhole,
+  RefreshCw,
+  Scale,
   ShieldCheck,
+  Target,
+  Users,
   Workflow,
 } from "lucide-react";
+import { BooksShowcase } from "@/components/BooksShowcase";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
-import { DeliveryTimeline } from "@/components/DeliveryTimeline";
 import { HomeHero } from "@/components/HomeHero";
-import { IdentityFabricVisual } from "@/components/IdentityFabricVisual";
-import { InteractivePillarsExplorer } from "@/components/InteractivePillarsExplorer";
-import { FadeIn, ImageReveal } from "@/components/MotionWrappers";
+import { FadeIn } from "@/components/MotionWrappers";
 import { SubtleNetworkBackdrop } from "@/components/SubtleNetworkBackdrop";
 import {
   findSection,
@@ -22,73 +24,146 @@ import {
   getPageData,
   getSiteSettings,
   getWhatsAppHref,
-  resolveCtaHref,
 } from "@/lib/getPageData";
 import { resolveDraftPreview } from "@/lib/previewHelper";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const DEFAULT_CHALLENGES = [
+const SIX_WAYS_WE_WORK = [
   {
-    id: "sprawl",
-    title: "Identity Sprawl & Fragmented Systems",
+    number: "01",
+    title: "IAM Consulting and Enterprise Solutions",
     description:
-      "Manual onboarding and fragmented directories leave security teams without consistent visibility over who holds access across cloud and hybrid estates.",
-    Icon: Network,
+      "IAM strategy, identity governance, access controls, application onboarding and lifecycle management.",
   },
   {
-    id: "permissions",
-    title: "Excessive Permissions & Standing Risk",
+    number: "02",
+    title: "Identity Security and Automation",
     description:
-      "Accumulated user permissions and unmonitored administrative privileges create avoidable security exposure when roles change or accounts remain active.",
-    Icon: KeyRound,
+      "SSO, MFA, Conditional Access, RBAC, PAM, access reviews and Joiner Mover Leaver automation.",
   },
   {
-    id: "approvals",
-    title: "Inconsistent Approvals & Audit Friction",
+    number: "03",
+    title: "Technical Training and Mentorship",
     description:
-      "Informal approval processes and manual access reviews cause operational delays and weaken audit traceability across business systems.",
-    Icon: ShieldAlert,
+      "Hands-on training and projects, one-to-one mentorship, career coaching and interview preparation.",
+  },
+  {
+    number: "04",
+    title: "IAM Talent and Workforce Solutions",
+    description:
+      "Connecting IAM professionals with recruiters and organisations that need specialist identity security talent.",
+  },
+  {
+    number: "05",
+    title: "Digital Products and Education",
+    description:
+      "IAM books, technical guides, automation resources and interview preparation materials.",
+  },
+  {
+    number: "06",
+    title: "Strategic Partnerships",
+    description:
+      "Collaboration with technology vendors, businesses, consulting firms and recruitment partners.",
   },
 ];
 
-const DEFAULT_WORKFORCE_CAPABILITIES = [
+const ORGANISATION_CAPABILITIES = [
   {
-    title: "Defensible Identity Blueprints",
-    detail:
-      "Practical target architectures documented for executive alignment, internal security teams, and auditor review.",
-    Icon: Layers,
+    title: "IAM strategy and assessments",
+    description: "Find the gaps and set priorities.",
+    Icon: Compass,
   },
   {
-    title: "Identity Lifecycle Automation",
-    detail:
-      "Reliable joiner, mover, and leaver automation connecting HR triggers to Microsoft Entra ID, Microsoft Graph, and applications.",
+    title: "Identity governance",
+    description: "Access requests, approvals and reviews.",
+    Icon: Users,
+  },
+  {
+    title: "Lifecycle automation",
+    description: "Joiner, mover and leaver with PowerShell and Microsoft Graph.",
     Icon: Workflow,
   },
   {
-    title: "Privileged & Access Controls",
-    detail:
-      "Structured access approvals, least-privilege governance, and controlled administrative elevation.",
+    title: "Access management",
+    description: "SSO, MFA, Conditional Access and app onboarding.",
+    Icon: LockKeyhole,
+  },
+  {
+    title: "Privileged access",
+    description: "Control and monitor administrative access.",
+    Icon: KeyRound,
+  },
+  {
+    title: "Agentic AI for IAM",
+    description: "Secure, intelligent identity operations.",
+    Icon: Bot,
+  },
+];
+
+const PROFESSIONAL_PATHWAYS = [
+  {
+    audience: "BEGINNERS AND CAREER CHANGERS",
+    title: "IAM Analyst Mentorship",
+    description:
+      "Six weeks, live on Zoom, built around Microsoft Entra ID, practising in your own free trial tenant.",
+    ctaLabel: "Ask about the next intake",
+    href: "/contact?type=individual_learning",
+  },
+  {
+    audience: "CAREER SUPPORT",
+    title: "Coaching and Interview Preparation",
+    description:
+      "Career pathway consultations, mock interviews and guidance on demonstrating your skills.",
+    ctaLabel: "Book a consultation",
+    href: "/contact?type=individual_learning",
+  },
+  {
+    audience: "SENIOR ENGINEERS",
+    title: "IAM Architect Pathway",
+    description:
+      "Self-paced through three architecture books, or guided over four weeks from January 2027.",
+    ctaLabel: "Request the outline",
+    href: "/contact?type=individual_learning",
+  },
+];
+
+const HOW_WE_WORK = [
+  {
+    title: "Practical first",
+    description:
+      "Real enterprise scenarios over theory, in consulting and in training.",
     Icon: ShieldCheck,
   },
   {
-    title: "Operational Handover",
-    detail:
-      "Clear operational documentation and practitioner knowledge transfer so internal teams can operate securely over time.",
-    Icon: BookOpenCheck,
+    title: "Honest about scope",
+    description:
+      "Clear deliverables and realistic outcomes, agreed before work starts.",
+    Icon: Scale,
+  },
+  {
+    title: "Knowledge that stays",
+    description:
+      "Documentation and handover so your team can run what we build.",
+    Icon: GraduationCap,
+  },
+  {
+    title: "Quality service",
+    description:
+      "Strong relationships and a professional experience for every client and learner.",
+    Icon: RefreshCw,
   },
 ];
 
 const BUILTIN_HOME_SECTIONS = new Set([
   "hero",
-  "challenges_ledger",
-  "identity_fabric",
-  "advisory_editorial",
-  "workforce_capabilities",
-  "services_list",
-  "delivery_timeline",
-  "academy_feature",
+  "ways_we_work",
+  "for_organisations",
+  "for_professionals",
+  "books_showcase",
+  "talent_partnerships",
+  "about_overview",
   "closing_cta",
 ]);
 
@@ -105,435 +180,533 @@ export default async function HomePage({
 
   const whatsappHref = getWhatsAppHref(siteSettings.whatsapp_number);
   const heroSec = findSection(pageData, "hero");
-  const challengesSec = findSection(pageData, "challenges_ledger");
-  const fabricSec = findSection(pageData, "identity_fabric");
-  const advisorySec = findSection(pageData, "advisory_editorial");
-  const workforceSec = findSection(pageData, "workforce_capabilities");
-  const servicesSec = findSection(pageData, "services_list");
-  const deliverySec = findSection(pageData, "delivery_timeline");
-  const academySec = findSection(pageData, "academy_feature");
+  const waysSec = findSection(pageData, "ways_we_work");
+  const orgSec = findSection(pageData, "for_organisations");
+  const profSec = findSection(pageData, "for_professionals");
+  const booksSec = findSection(pageData, "books_showcase");
+  const partnersSec = findSection(pageData, "talent_partnerships");
+  const aboutSec = findSection(pageData, "about_overview");
   const closingSec = findSection(pageData, "closing_cta");
   const customSections = getCustomSections(pageData, BUILTIN_HOME_SECTIONS);
 
-  const challengeIcons = [Network, KeyRound, ShieldAlert];
-  const challengeCards =
-    Array.isArray(challengesSec?.items) && challengesSec.items.length > 0
-      ? challengesSec.items.slice(0, 3).map((item, idx) => ({
-          id: String(item.num || item.id || idx),
-          title: String(item.title || DEFAULT_CHALLENGES[idx % 3].title),
+  const waysItems =
+    Array.isArray(waysSec?.items) && waysSec.items.length > 0
+      ? waysSec.items.map((item, idx) => ({
+          number: String(item.number || `0${idx + 1}`),
+          title: String(item.title || SIX_WAYS_WE_WORK[idx]?.title || ""),
           description: String(
-            item.description ||
-              item.friction ||
-              DEFAULT_CHALLENGES[idx % 3].description
+            item.description || SIX_WAYS_WE_WORK[idx]?.description || ""
           ),
-          Icon: challengeIcons[idx % challengeIcons.length],
         }))
-      : DEFAULT_CHALLENGES;
+      : SIX_WAYS_WE_WORK;
 
-  const workforceCapabilities =
-    Array.isArray(workforceSec?.items) && workforceSec.items.length > 0
-      ? workforceSec.items.map((item, idx) => {
+  const orgItems =
+    Array.isArray(orgSec?.items) && orgSec.items.length > 0
+      ? orgSec.items.map((item, idx) => {
           const fallback =
-            DEFAULT_WORKFORCE_CAPABILITIES[
-              idx % DEFAULT_WORKFORCE_CAPABILITIES.length
-            ];
+            ORGANISATION_CAPABILITIES[idx % ORGANISATION_CAPABILITIES.length];
           return {
-            title: String(item.title || item.name || fallback.title),
-            detail: String(
-              item.detail || item.description || fallback.detail
-            ),
+            title: String(item.title || fallback.title),
+            description: String(item.description || fallback.description),
             Icon: fallback.Icon,
           };
         })
-      : DEFAULT_WORKFORCE_CAPABILITIES;
+      : ORGANISATION_CAPABILITIES;
 
-  const heroCarouselItems = Array.isArray(heroSec?.carouselItems)
-    ? (heroSec.carouselItems as Array<Record<string, unknown>>)
-    : Array.isArray(heroSec?.items)
-    ? (heroSec.items as Array<Record<string, unknown>>)
-    : undefined;
+  const profItems =
+    Array.isArray(profSec?.items) && profSec.items.length > 0
+      ? profSec.items.map((item, idx) => ({
+          audience: String(
+            item.audience || PROFESSIONAL_PATHWAYS[idx]?.audience || "PATHWAY"
+          ),
+          title: String(item.title || PROFESSIONAL_PATHWAYS[idx]?.title || ""),
+          description: String(
+            item.description || PROFESSIONAL_PATHWAYS[idx]?.description || ""
+          ),
+          ctaLabel: String(
+            item.ctaLabel || PROFESSIONAL_PATHWAYS[idx]?.ctaLabel || "Enquire"
+          ),
+          href: String(
+            item.href || PROFESSIONAL_PATHWAYS[idx]?.href || "/contact?type=individual_learning"
+          ),
+        }))
+      : PROFESSIONAL_PATHWAYS;
 
   return (
     <>
       {allowDraft && pageData?.status === "draft" && (
         <div className="bg-[#D89A43] px-4 py-2 text-center font-mono text-xs font-bold text-[#0B1424] uppercase">
-          CMS Draft Preview Active &mdash; Changes below are not yet published publicly
+          CMS Draft Preview Active &mdash; Unpublished preview mode
         </div>
       )}
 
-      {/* 1. Hero + Continuous Horizontal Service Carousel */}
+      {/* 1. Hero + Platforms We Work With */}
       <HomeHero
-        badge={heroSec?.badge}
-        headline={heroSec?.headline || pageData?.hero_headline}
-        subheadline={heroSec?.subheadline || pageData?.hero_subheadline}
-        bgImage={heroSec?.bgImage}
-        ctaPrimaryLabel={heroSec?.ctaPrimary?.label}
-        ctaPrimaryHref={heroSec?.ctaPrimary?.href}
-        ctaSecondaryLabel={heroSec?.ctaSecondary?.label}
-        ctaSecondaryHref={heroSec?.ctaSecondary?.href}
-        carouselItems={heroCarouselItems}
+        badge={heroSec?.badge || "International Identity Security and IAM Education"}
+        headline={
+          heroSec?.headline ||
+          pageData?.hero_headline ||
+          "Secure identities. Automate access. Build skilled IAM professionals."
+        }
+        subheadline={
+          heroSec?.subheadline ||
+          pageData?.hero_subheadline ||
+          "The IAM Lab helps organisations strengthen identity security and access management, and helps professionals develop practical, demonstrable IAM skills. We work online, across borders and time zones."
+        }
+        bgImage={heroSec?.bgImage || "/brand/hero-enterprise.jpg"}
+        ctaPrimaryLabel={heroSec?.ctaPrimary?.label || "For Organisations"}
+        ctaPrimaryHref={heroSec?.ctaPrimary?.href || "/for-organisations"}
+        ctaSecondaryLabel={heroSec?.ctaSecondary?.label || "For Professionals"}
+        ctaSecondaryHref={heroSec?.ctaSecondary?.href || "/for-professionals"}
       />
 
-      {/* 2. Enterprise Identity Challenges (3 Visual Cards) + Connected Identity Fabric */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-24 sm:py-32">
+      {/* 2. What We Do — Six Ways We Work */}
+      <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <FadeIn className="mx-auto max-w-3xl text-center">
-            <div className="flex items-center justify-center gap-3">
+          <FadeIn>
+            <div className="flex items-center gap-3">
               <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-              <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#D89A43] uppercase">
-                {challengesSec?.badge || "The Challenge We Help Solve"}
-              </span>
-              <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+              <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+                {waysSec?.badge || "What We Do"}
+              </p>
             </div>
-            <h2 className="mt-4 text-[1.65rem] leading-[1.2] font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
-              {challengesSec?.title ||
-                challengesSec?.headline ||
-                "Identity processes need clear control."}
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+              {waysSec?.headline || "Six ways we work"}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-300">
-              {challengesSec?.subtitle ||
-                challengesSec?.subheadline ||
-                "As organisations grow, managing the right access for the right people becomes more complex. A well-designed IAM approach makes identity processes controlled, traceable, and workable."}
-            </p>
           </FadeIn>
 
-          {/* Three Visual Challenge Cards */}
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {challengeCards.map((card, idx) => {
-              const CardIcon = card.Icon;
-              return (
-                <FadeIn
-                  key={card.id}
-                  delay={idx * 0.08}
-                  className="group flex flex-col justify-between border border-white/15 bg-[#08101E] p-7 transition-colors hover:border-[#D89A43]/60 hover:bg-[#14243B]/45"
-                >
-                  <div>
-                    <div className="flex h-11 w-11 items-center justify-center border border-[#D89A43]/40 bg-[#14243B] text-[#D89A43] transition-colors group-hover:border-[#D89A43] group-hover:bg-[#D89A43] group-hover:text-[#0B1424]">
-                      <CardIcon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-5 text-lg font-bold tracking-tight text-white">
-                      {card.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                      {card.description}
-                    </p>
-                  </div>
-                </FadeIn>
-              );
-            })}
-          </div>
+          <p className="mt-6 mb-2 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase md:hidden">
+            <span>Swipe to explore</span>
+            <span aria-hidden="true">&rarr;</span>
+          </p>
 
-          {/* Interactive Connected Identity Control Fabric */}
-          <FadeIn delay={0.1} className="mt-14">
-            <IdentityFabricVisual cmsDomains={fabricSec?.items} />
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* 3. Editorial Introduction — A Practical, Accountable Approach */}
-      <section className="border-b border-slate-200 bg-[#F7F6F2] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <ImageReveal className="lg:col-span-6">
-              <div className="relative aspect-[16/11] w-full overflow-hidden border border-slate-300/80 shadow-lg">
-                <Image
-                  src={advisorySec?.bgImage || "/brand/team-collaboration.jpg"}
-                  alt="The IAM Lab architects reviewing identity system schematics in London studio"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            </ImageReveal>
-
-            <FadeIn delay={0.12} className="lg:col-span-6">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-                <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#B07424] uppercase">
-                  {advisorySec?.badge || "A Practical, Accountable Approach"}
+          <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
+            {waysItems.map((item) => (
+              <div
+                key={item.number}
+                className="flex w-[82%] shrink-0 snap-start flex-col rounded-sm border border-slate-200 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D89A43] hover:shadow-[0_12px_28px_rgba(11,20,36,0.06)] sm:w-[62%] md:w-auto md:shrink"
+              >
+                <span className="font-mono text-sm font-bold text-[#B07424]">
+                  {item.number}
                 </span>
+                <h3 className="mt-3 text-xl font-bold leading-snug text-[#0B1424]">
+                  {item.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#718096]">
+                  {item.description}
+                </p>
               </div>
-              <h2 className="mt-4 text-[1.65rem] leading-[1.2] font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
-                {advisorySec?.headline ||
-                  "We begin with the business problem, not software sales."}
-              </h2>
-              <p className="mt-5 text-base leading-relaxed text-slate-700">
-                {advisorySec?.subheadline ||
-                  "We assess your current identity environment, define appropriate controls, and support practical implementation or improvement."}
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-slate-700">
-                {advisorySec?.body ||
-                  "Our goal is to make IAM understandable to stakeholders and sustainable for the internal teams responsible for operating it."}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <Link
-                  href={advisorySec?.ctaPrimary?.href || "/about"}
-                  className="inline-flex items-center gap-2 border-b-2 border-[#D89A43] pb-1 text-sm font-bold text-[#0B1424] transition-colors hover:text-[#B07424]"
-                >
-                  <span>
-                    {advisorySec?.ctaPrimary?.label ||
-                      "Learn about our approach and leadership"}
-                  </span>
-                  <span>&rarr;</span>
-                </Link>
-              </div>
-            </FadeIn>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 4. Engineering & Operational Depth (White Surface + Subtle Network Pattern Backdrop) */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white py-24 sm:py-32">
-        <SubtleNetworkBackdrop />
+      {/* 3. For Organisations */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-20 text-white sm:py-24">
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <Image
+            src="/brand/enterprise-architecture.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-20"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1424]/92 via-[#0B1424]/82 to-[#14243B]/90" />
+        </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <FadeIn className="lg:col-span-6">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-5">
               <div className="flex items-center gap-3">
                 <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-                <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#B07424] uppercase">
-                  {workforceSec?.badge || "Engineering & Operational Depth"}
-                </span>
+                <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#D89A43] uppercase">
+                  {orgSec?.badge || "For Organisations"}
+                </p>
               </div>
-
-              <h2 className="mt-4 text-[1.65rem] leading-[1.2] font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
-                {workforceSec?.headline ||
-                  "Controls built to operate, govern, and sustain."}
+              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                {orgSec?.headline || "Identity security that your team can run"}
               </h2>
+              <p className="mt-5 text-base leading-relaxed text-slate-300">
+                {orgSec?.subheadline ||
+                  "Every engagement starts with your environment and your risks, then a clearly scoped plan. We hand over documentation and knowledge so your team can operate what we build."}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/contact?type=enterprise_consulting"
+                  className="inline-flex items-center justify-center border border-[#D89A43] bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#c58832]"
+                >
+                  Request a Consultation
+                </Link>
+                <Link
+                  href="/for-organisations"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-300 uppercase transition-colors hover:text-[#D89A43]"
+                >
+                  Explore Services <span>&rarr;</span>
+                </Link>
+              </div>
+            </div>
 
-              <p className="mt-4 text-base leading-relaxed text-slate-600">
-                {workforceSec?.subheadline ||
-                  "Identity governance and automation designed cleanly for everyday IT operations and audit readiness."}
+            <div className="lg:col-span-7">
+              <p className="mb-3 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-slate-400 uppercase sm:hidden">
+                <span>Swipe capabilities</span>
+                <span aria-hidden="true">&rarr;</span>
               </p>
 
-              <div className="mt-10 grid grid-cols-1 gap-6 border-t border-slate-200 pt-8 sm:grid-cols-2">
-                {workforceCapabilities.map((cap) => {
+              <div className="-mx-5 flex gap-3.5 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
+                {orgItems.map((cap) => {
                   const CapIcon = cap.Icon;
                   return (
-                    <div key={cap.title} className="space-y-2">
-                      <div className="flex h-9 w-9 items-center justify-center border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
+                    <div
+                      key={cap.title}
+                      className="flex w-[80%] shrink-0 snap-start flex-col rounded-sm border border-white/15 bg-[#14243B]/80 p-5 backdrop-blur-xs transition-colors hover:border-[#D89A43]/60 sm:w-auto sm:shrink"
+                    >
+                      <div className="mb-3.5 flex h-9 w-9 items-center justify-center rounded-sm border border-[#D89A43]/35 bg-[#0B1424] text-[#D89A43]">
                         <CapIcon className="h-4.5 w-4.5" aria-hidden="true" />
                       </div>
-                      <h3 className="text-base font-bold text-[#0B1424]">
-                        {cap.title}
-                      </h3>
-                      <p className="text-xs leading-relaxed text-slate-600">
-                        {cap.detail}
+                      <h3 className="text-base font-bold text-white">{cap.title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                        {cap.description}
                       </p>
                     </div>
                   );
                 })}
               </div>
-            </FadeIn>
-
-            <ImageReveal delay={0.14} className="lg:col-span-6">
-              <div className="relative aspect-[16/11] w-full overflow-hidden border border-slate-200 shadow-lg">
-                <Image
-                  src={workforceSec?.bgImage || "/brand/workforce-operations.jpg"}
-                  alt="Enterprise identity engineers collaborating inside a modern security operations studio"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            </ImageReveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Six Core Practice Pillars — Icon-Based Interactive Explorer */}
-      <section className="border-b border-white/10 bg-[#0B1424] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="mb-14 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <FadeIn className="max-w-2xl">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-                <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#D89A43] uppercase">
-                  {servicesSec?.badge || "Six Core Practice Pillars"}
-                </span>
-              </div>
-              <h2 className="mt-4 text-[1.65rem] leading-[1.2] font-extrabold tracking-tight text-white sm:text-4xl">
-                {servicesSec?.headline ||
-                  "Scoped IAM consulting & implementation support."}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-slate-300">
-                {servicesSec?.subheadline ||
-                  "Select any practice area below to review scope, problem focus, and expected outcomes."}
-              </p>
-            </FadeIn>
-
-            <Link
-              href={servicesSec?.ctaPrimary?.href || "/services"}
-              className="inline-flex shrink-0 items-center justify-center whitespace-nowrap border border-white/20 px-5 py-2.5 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:border-[#D89A43] hover:text-[#D89A43]"
-            >
-              {servicesSec?.ctaPrimary?.label || "View Services & Solutions"} &rarr;
-            </Link>
-          </div>
-
-          <FadeIn delay={0.1}>
-            <InteractivePillarsExplorer cmsItems={servicesSec?.items} />
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* 6. Animated 4-Stage Engagement & Delivery Section */}
-      <section className="border-b border-slate-200 bg-[#F7F6F2] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <FadeIn className="mx-auto mb-14 max-w-3xl text-center">
-            <div className="flex items-center justify-center gap-3">
-              <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-              <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#B07424] uppercase">
-                {deliverySec?.badge || "Service Delivery Model"}
-              </span>
-              <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-[1.65rem] leading-[1.2] font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
-              {deliverySec?.headline || "How we engage and deliver clarity."}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
-              {deliverySec?.subheadline ||
-                "A transparent, milestone-based engagement workflow from discovery call through knowledge transfer."}
-            </p>
-          </FadeIn>
-
-          <DeliveryTimeline theme="light" cmsItems={deliverySec?.items} />
+          </div>
         </div>
       </section>
 
-      {/* 7. IAM Academy — Build Your IAM Career */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-24 sm:py-32">
-        <div className="pointer-events-none absolute inset-0 z-0">
-          <Image
-            src={academySec?.bgImage || "/brand/academy-classroom.jpg"}
-            alt="The IAM Academy hands-on technical workshop in architectural seminar studio"
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-25"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/95 via-[#0B1424]/88 to-[#14243B]/75" />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <FadeIn className="lg:col-span-6">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-                <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#D89A43] uppercase">
-                  {academySec?.badge || "Professional Capability Building"}
-                </span>
-              </div>
-
-              <h2 className="mt-4 text-[1.75rem] leading-[1.16] font-extrabold tracking-tight text-white sm:text-5xl">
-                {academySec?.headline || "Build your IAM career with The IAM Lab."}
-              </h2>
-
-              <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
-                {academySec?.subheadline ||
-                  "Our learning initiatives connect IAM concepts to enterprise practice. Explore foundation learning, hands-on platform pathways, technical projects, career mentorship, interview preparation, and specialist resources — with a focus on understanding why a solution works, not simply copying steps."}
+      {/* 4. For Professionals */}
+      <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+              <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+                {profSec?.badge || "For Professionals"}
               </p>
+            </div>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+              {profSec?.headline || "Learn. Practise. Grow."}
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#718096] sm:text-lg">
+              {profSec?.subheadline ||
+                "Practical IAM training built around real enterprise scenarios. Not sure where you fit? Book a career consultation and we will point you to the right pathway."}
+            </p>
+          </div>
 
-              <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-nowrap sm:items-center">
-                <Link
-                  href={academySec?.ctaPrimary?.href || "/academy"}
-                  className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap bg-[#D89A43] px-5 py-3 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#e5aa57] xl:px-6"
-                >
-                  {academySec?.ctaPrimary?.label || "Explore IAM Academy"} &rarr;
-                </Link>
-                <a
-                  href={academySec?.ctaSecondary?.href || siteSettings.selar_store_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap border border-white/25 bg-white/5 px-5 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:border-[#D89A43] hover:text-[#D89A43] xl:px-6"
-                >
-                  {academySec?.ctaSecondary?.label || "Browse IAM Books & Resources"} &rarr;
-                </a>
-              </div>
-            </FadeIn>
-
-            <ImageReveal delay={0.14} className="lg:col-span-6">
-              <div className="border border-white/15 bg-[#14243B]/60 p-3 backdrop-blur-sm">
-                <div className="relative aspect-[16/10] w-full overflow-hidden">
-                  <Image
-                    src={String(academySec?.secondaryImage || "/brand/iam-academy-hero.jpg")}
-                    alt="Enterprise identity architecture hierarchy workstation in IAM Academy lab"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center"
-                  />
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {profItems.map((path) => (
+              <div
+                key={path.title}
+                className="flex flex-col rounded-sm border border-slate-200 bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D89A43]"
+              >
+                <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#B07424] uppercase">
+                  {path.audience}
+                </p>
+                <h3 className="mt-3 text-2xl font-bold leading-snug text-[#0B1424]">
+                  {path.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#718096]">
+                  {path.description}
+                </p>
+                <div className="mt-6 border-t border-slate-100 pt-4">
+                  <Link
+                    href={path.href}
+                    className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#0B1424] uppercase transition-colors hover:text-[#B07424]"
+                  >
+                    <span>{path.ctaLabel}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
                 </div>
               </div>
-            </ImageReveal>
+            ))}
+          </div>
+
+          <p className="mt-7 text-xs leading-relaxed text-[#718096]">
+            Training builds real capability. It does not guarantee a job, certification or a specific career outcome.
+          </p>
+        </div>
+      </section>
+
+      {/* 5. Books and Technical Guides */}
+      <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+                <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+                  {booksSec?.badge || "Books and Technical Guides"}
+                </p>
+              </div>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+                {booksSec?.headline || "Learn from scenarios, not slides"}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/books"
+                className="inline-flex items-center justify-center border border-slate-300 bg-white px-5 py-3 text-xs font-bold tracking-[0.1em] text-[#0B1424] uppercase transition-colors hover:border-[#D89A43]"
+              >
+                All Books
+              </Link>
+              <a
+                href={siteSettings.selar_store_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center bg-[#0B1424] px-5 py-3 text-xs font-bold tracking-[0.1em] text-white uppercase transition-colors hover:bg-[#14243B]"
+              >
+                Visit the bookstore &rarr;
+              </a>
+            </div>
+          </div>
+
+          <BooksShowcase selarUrl={siteSettings.selar_store_url} />
+        </div>
+      </section>
+
+      {/* 6. Talent and Partnerships */}
+      <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+            <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+              {partnersSec?.badge || "Talent and Partnerships"}
+            </p>
+          </div>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+            {partnersSec?.headline || "Let’s work together"}
+          </h2>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="flex flex-col rounded-sm border border-slate-200 bg-white p-8 sm:p-10">
+              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#B07424] uppercase">
+                Workforce Solutions
+              </p>
+              <h3 className="mt-3 text-2xl font-bold text-[#0B1424]">
+                Looking for IAM talent?
+              </h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#718096] sm:text-base">
+                We connect skilled IAM professionals with recruiters and organisations that need specialist identity security talent. Tell us the roles you are hiring for.
+              </p>
+              <div className="mt-7">
+                <Link
+                  href="/contact?type=enterprise_consulting"
+                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#0B1424] uppercase transition-colors hover:text-[#B07424]"
+                >
+                  <span>Share a hiring need</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex flex-col rounded-sm border border-[#D89A43]/35 bg-[#FBF7EE] p-8 sm:p-10">
+              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#B07424] uppercase">
+                Strategic Collaboration
+              </p>
+              <h3 className="mt-3 text-2xl font-bold text-[#0B1424]">
+                Partner with The IAM Lab
+              </h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#718096] sm:text-base">
+                We welcome collaboration with technology vendors, businesses, consulting firms and recruitment partners seeking IAM expertise.
+              </p>
+              <div className="mt-7">
+                <Link
+                  href="/contact?type=enterprise_consulting"
+                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#B07424] uppercase transition-colors hover:text-[#0B1424]"
+                >
+                  <span>Start a partnership conversation</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Dynamic Administrator-Added Sections from Visual CMS */}
-      <CustomCmsSections sections={customSections} whatsappHref={whatsappHref} />
+      {/* 7. About The IAM Lab (Mission & Vision with Icons) */}
+      <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+                <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+                  {aboutSec?.badge || "About The IAM Lab"}
+                </p>
+              </div>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+                {aboutSec?.headline ||
+                  "An identity security company built by practitioners"}
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-[#718096] sm:text-lg">
+                {aboutSec?.subheadline ||
+                  "The IAM Lab brings together technical IAM expertise, enterprise solutions, practical education and specialist workforce development. We help organisations secure digital identities and automate access management, and we help professionals build careers in Identity and Access Management."}
+              </p>
+            </div>
 
-      {/* 8. Closing Executive Consultation Section */}
-      <section className="relative overflow-hidden bg-[#0B1424] py-28 sm:py-36">
-        <div className="pointer-events-none absolute inset-0 z-0">
-          <Image
-            src={closingSec?.bgImage || "/brand/executive-consulting.jpg"}
-            alt="Executive advisory suite overlooking city skyline at golden hour"
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1424] via-[#0B1424]/85 to-[#0B1424]/80" />
-        </div>
+            <div className="space-y-4 lg:col-span-6">
+              <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
+                    <Target className="h-4.5 w-4.5" aria-hidden="true" />
+                  </div>
+                  <p className="font-mono text-xs font-bold tracking-[0.14em] text-[#B07424] uppercase">
+                    Our Mission
+                  </p>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#0B1424] sm:text-base">
+                  To help organisations manage identities and access securely, and to equip IAM professionals with the skills and confidence to grow.
+                </p>
+              </div>
 
-        <FadeIn className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">
-          <div className="flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-            <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#D89A43] uppercase">
-              {closingSec?.badge || "Start a Conversation"}
-            </span>
-            <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+              <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
+                    <Compass className="h-4.5 w-4.5" aria-hidden="true" />
+                  </div>
+                  <p className="font-mono text-xs font-bold tracking-[0.14em] text-[#B07424] uppercase">
+                    Our Vision
+                  </p>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#0B1424] sm:text-base">
+                  To be a trusted international identity security company, recognised for technical excellence, practical innovation and professional development.
+                </p>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <h2 className="mt-6 text-[1.75rem] leading-[1.18] font-extrabold tracking-tight text-white sm:text-5xl">
-            {closingSec?.headline ||
-              "Let’s discuss the identity challenge your organisation is trying to solve."}
-          </h2>
+      {/* 8. How We Work — Distinct Section Using About Us Subtle Network Backdrop + Icons */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white py-20 sm:py-24">
+        <SubtleNetworkBackdrop />
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            {closingSec?.subheadline ||
-              "Supporting teams, organisations, and IAM professionals who want to improve identity security and capability."}
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <FadeIn className="mx-auto mb-12 max-w-2xl text-center">
+            <span className="font-mono text-xs font-bold tracking-[0.25em] text-[#B07424] uppercase">
+              Operating Principles
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+              How we work
+            </h2>
+          </FadeIn>
+
+          <p className="mb-3 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase md:hidden">
+            <span>Swipe principles</span>
+            <span aria-hidden="true">&rarr;</span>
           </p>
 
-          <div className="mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:flex-nowrap sm:items-center">
-            {(() => {
-              const primaryLabel = closingSec?.ctaPrimary?.label || "Talk to an IAM Specialist";
-              const primaryHref = resolveCtaHref(
-                closingSec?.ctaPrimary?.href,
-                primaryLabel,
-                whatsappHref,
-                whatsappHref
-              );
-              const isExternal = primaryHref.startsWith("http");
+          <div className="-mx-5 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:grid md:grid-cols-2 md:gap-0 md:divide-y md:divide-slate-200 md:overflow-visible md:border md:border-slate-200 md:bg-white/85 md:px-0 md:pb-0 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            {HOW_WE_WORK.map((principle, idx) => {
+              const PrincipleIcon = principle.Icon;
               return (
-                <a
-                  href={primaryHref}
-                  target={isExternal ? "_blank" : undefined}
-                  rel={isExternal ? "noopener noreferrer" : undefined}
-                  className="inline-flex min-h-[50px] items-center justify-center whitespace-nowrap bg-[#D89A43] px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-[#0B1424] uppercase shadow-xl transition-colors hover:bg-[#e5aa57]"
+                <div
+                  key={principle.title}
+                  className={`w-[80%] shrink-0 snap-start rounded-sm border border-slate-200 bg-white/95 p-7 sm:w-[60%] md:w-auto md:shrink md:rounded-none md:border-0 ${
+                    idx % 2 === 1 ? "md:border-l md:border-slate-200 lg:border-l-0" : ""
+                  }`}
                 >
-                  {primaryLabel} &rarr;
-                </a>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
+                    <PrincipleIcon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-5 text-lg font-extrabold text-[#0B1424]">
+                    {principle.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                    {principle.description}
+                  </p>
+                </div>
               );
-            })()}
-            <Link
-              href={
-                closingSec?.ctaSecondary?.href ||
-                "/contact?type=enterprise_consulting#contact-form"
-              }
-              className="inline-flex min-h-[50px] items-center justify-center whitespace-nowrap border border-white/25 bg-white/5 px-7 py-3.5 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:border-[#D89A43] hover:text-[#D89A43]"
-            >
-              {closingSec?.ctaSecondary?.label || "Submit Written Enquiry"}
-            </Link>
+            })}
           </div>
-        </FadeIn>
+
+          {/* Where we work — International by design */}
+          <div className="relative mt-14 overflow-hidden rounded-sm border border-[#14243B] bg-[#0B1424] p-8 text-white sm:p-10">
+            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+              <Image
+                src="/brand/office-architecture.jpg"
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover object-center opacity-20"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/95 via-[#0B1424]/85 to-[#14243B]/80" />
+            </div>
+
+            <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D89A43] uppercase">
+                  Where We Work
+                </p>
+                <h3 className="mt-2 text-2xl font-bold text-white">
+                  International by design
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                  Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5 shrink-0">
+                <span className="rounded-full border border-white/20 bg-[#14243B]/90 px-4 py-2 text-xs font-semibold text-white">
+                  United Kingdom
+                </span>
+                <span className="rounded-full border border-white/20 bg-[#14243B]/90 px-4 py-2 text-xs font-semibold text-white">
+                  Nigeria
+                </span>
+                <span className="rounded-full border border-[#D89A43]/50 bg-[#14243B]/90 px-4 py-2 text-xs font-semibold text-[#D89A43]">
+                  Online worldwide
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CustomCmsSections sections={customSections} whatsappHref={whatsappHref} />
+
+      {/* 9. Closing Conversation Strip */}
+      <section className="relative overflow-hidden bg-[#14243B] py-16 text-white sm:py-20">
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <Image
+            src="/brand/executive-consulting.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-22"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#14243B]/86 to-[#0B1424]/90" />
+        </div>
+
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              {closingSec?.headline ||
+                "Let’s talk about your identity priorities"}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              {closingSec?.subheadline ||
+                "Wherever you are, organisations, professionals, recruiters and partners are welcome."}
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#c58832]"
+            >
+              Talk to us
+            </Link>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center border border-white/30 bg-[#0B1424]/40 px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:border-[#D89A43] hover:text-[#D89A43]"
+            >
+              Message us on WhatsApp
+            </a>
+          </div>
+        </div>
       </section>
     </>
   );

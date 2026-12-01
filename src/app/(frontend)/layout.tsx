@@ -25,9 +25,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const SITE_URL = "https://www.theiamlab.com";
-const PAGE_TITLE = "The IAM Lab — Enterprise Identity Security & Professional Learning";
+const PAGE_TITLE = "The IAM Lab — International Identity Security & IAM Education";
 const PAGE_DESCRIPTION =
-  "The IAM Lab helps organisations secure digital identities and manage access with greater clarity, control and efficiency, while equipping professionals with practical IAM capability.";
+  "The IAM Lab helps organisations strengthen identity security and automate access management while equipping professionals with practical IAM skills.";
 const OG_IMAGE_URL = `${SITE_URL}/brand/og-image.jpg`;
 
 export const metadata: Metadata = {

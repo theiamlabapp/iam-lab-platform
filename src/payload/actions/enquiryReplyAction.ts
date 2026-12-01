@@ -135,7 +135,7 @@ export async function sendEnquiryReplyAction(args: SendReplyArgs) {
 
             <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #E2E8F0;">
               <p style="margin: 0; font-weight: 700; color: #0B1424; font-size: 14px;">${escapeHtml(senderDisplayName)}</p>
-              <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">The IAM Lab &middot; 128 City Road, London, EC1V 2NX, United Kingdom</p>
+              <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">The IAM Lab &middot; United Kingdom &middot; Nigeria &middot; Online Worldwide</p>
               <p style="margin: 4px 0 0 0; font-size: 12px; color: #B07424;"><a href="https://www.theiamlab.com" style="color: #B07424; text-decoration: none;">www.theiamlab.com</a> &middot; info@theiamlab.com</p>
             </div>
           </div>

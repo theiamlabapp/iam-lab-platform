@@ -37,31 +37,31 @@ export const metadata: Metadata = {
 
 const PRINCIPLES = [
   {
-    id: "purpose",
-    title: "Security with purpose",
+    id: "practical",
+    title: "Practical first",
     description:
-      "Focus on risks and business outcomes rather than technology for its own sake.",
+      "Real enterprise scenarios over theory, in consulting and in training.",
     Icon: ShieldCheck,
   },
   {
-    id: "learning",
-    title: "Practical learning",
+    id: "scope",
+    title: "Honest about scope",
     description:
-      "Build understanding through real-world scenarios and hands-on application.",
-    Icon: GraduationCap,
-  },
-  {
-    id: "integrity",
-    title: "Integrity and clarity",
-    description:
-      "Communicate honestly about scope, capability, and expected outcomes.",
+      "Clear deliverables and realistic outcomes, agreed before work starts.",
     Icon: Scale,
   },
   {
-    id: "improvement",
-    title: "Continuous improvement",
+    id: "handover",
+    title: "Knowledge that stays",
     description:
-      "Make identity processes easier to maintain, audit, and improve over time.",
+      "Documentation and handover so your team can run what we build.",
+    Icon: GraduationCap,
+  },
+  {
+    id: "quality",
+    title: "Quality service",
+    description:
+      "Strong relationships and a professional experience for every client and learner.",
     Icon: RefreshCw,
   },
 ] as const;
@@ -252,13 +252,13 @@ export default async function AboutPage({
             <h1 className="mt-6 text-[1.9rem] leading-[1.14] font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               {heroSec?.headline ||
                 pageData?.hero_headline ||
-                "Practical consulting and professional IAM development."}
+                "An identity security company built by practitioners."}
             </h1>
 
             <p className="mt-6 text-lg leading-relaxed text-slate-300">
               {heroSec?.subheadline ||
                 pageData?.hero_subheadline ||
-                "The IAM Lab is an identity and access management initiative focused on enterprise identity security, practical consulting, and professional development. We bring together technical IAM experience, structured learning, and a commitment to solving real access management challenges."}
+                "The IAM Lab brings together technical IAM expertise, enterprise solutions, practical education, and specialist workforce development. We help organisations secure digital identities and automate access management, and we help professionals build careers in Identity and Access Management."}
             </p>
           </FadeIn>
         </div>
@@ -467,6 +467,38 @@ export default async function AboutPage({
         </div>
       </section>
 
+      {/* Where We Work — International by Design */}
+      <section className="border-b border-slate-200 bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="rounded-sm border border-[#14243B] bg-[#0B1424] p-8 text-white sm:p-10">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D89A43] uppercase">
+                  Where We Work
+                </p>
+                <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                  International by design
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                  Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5 shrink-0">
+                <span className="rounded-full border border-white/20 bg-[#14243B] px-4 py-2 text-xs font-semibold text-white">
+                  United Kingdom
+                </span>
+                <span className="rounded-full border border-white/20 bg-[#14243B] px-4 py-2 text-xs font-semibold text-white">
+                  Nigeria
+                </span>
+                <span className="rounded-full border border-[#D89A43]/50 bg-[#14243B] px-4 py-2 text-xs font-semibold text-[#D89A43]">
+                  Online worldwide
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <CustomCmsSections sections={customSections} whatsappHref={whatsappHref} />
 
       {/* Closing CTA — Desktop Same-Line Button Alignment */}
@@ -477,16 +509,16 @@ export default async function AboutPage({
           </h2>
           <p className="mt-4 text-base text-slate-600">
             {closingSec?.subheadline ||
-              "Speak directly with a specialist or explore how our scoped services can support your team."}
+              "Speak with our team or explore how our scoped services can support your organisation."}
           </p>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:flex-nowrap sm:items-center">
             {(() => {
-              const primaryLabel = closingSec?.ctaPrimary?.label || "Talk to an IAM Specialist";
+              const primaryLabel = closingSec?.ctaPrimary?.label || "Talk to us";
               const primaryHref = resolveCtaHref(
                 closingSec?.ctaPrimary?.href,
                 primaryLabel,
                 whatsappHref,
-                whatsappHref
+                "/contact"
               );
               const isExternal = primaryHref.startsWith("http");
               return (
@@ -501,10 +533,10 @@ export default async function AboutPage({
               );
             })()}
             <Link
-              href={closingSec?.ctaSecondary?.href || "/services"}
+              href={closingSec?.ctaSecondary?.href || "/for-organisations"}
               className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap border border-slate-300 bg-white px-7 py-3.5 text-xs font-bold tracking-wider text-[#0B1424] uppercase transition-colors hover:border-[#D89A43]"
             >
-              {closingSec?.ctaSecondary?.label || "Explore Our Services"}
+              {closingSec?.ctaSecondary?.label || "For Organisations"}
             </Link>
           </div>
         </div>

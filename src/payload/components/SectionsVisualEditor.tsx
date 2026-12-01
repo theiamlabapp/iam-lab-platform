@@ -13,22 +13,25 @@ interface PickerAsset {
 }
 
 const ROUTE_DESTINATIONS = [
+  { label: "Talk to us (/contact)", value: "/contact" },
   { label: "Talk to an IAM Specialist (WhatsApp)", value: "whatsapp" },
   { label: "Home Page (/)", value: "/" },
-  { label: "About Us (/about)", value: "/about" },
-  { label: "Services & Solutions (/services)", value: "/services" },
-  { label: "IAM Academy (/academy)", value: "/academy" },
+  { label: "For Organisations (/for-organisations)", value: "/for-organisations" },
+  { label: "For Professionals (/for-professionals)", value: "/for-professionals" },
+  { label: "Books (/books)", value: "/books" },
+  { label: "Talent and Partnerships (/talent-and-partnerships)", value: "/talent-and-partnerships" },
+  { label: "About (/about)", value: "/about" },
   {
-    label: "Business Consultation Form (/contact?type=enterprise_consulting#contact-form)",
-    value: "/contact?type=enterprise_consulting#contact-form",
+    label: "Business Consultation Form (/contact?type=enterprise_consulting)",
+    value: "/contact?type=enterprise_consulting",
   },
   {
-    label: "Individual Learning Form (/contact?type=individual_learning#contact-form)",
-    value: "/contact?type=individual_learning#contact-form",
+    label: "Career Consultation Form (/contact?type=individual_learning)",
+    value: "/contact?type=individual_learning",
   },
   {
-    label: "Selar Bookstore (https://selar.com/m/chiemezie-uzoma1)",
-    value: "https://selar.com/m/chiemezie-uzoma1",
+    label: "Selar Bookstore (https://selar.com/m/TheIAMLab)",
+    value: "https://selar.com/m/TheIAMLab",
   },
 ];
 

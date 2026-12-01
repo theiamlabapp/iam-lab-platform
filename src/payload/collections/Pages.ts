@@ -89,9 +89,11 @@ export const Pages: CollectionConfig = {
         try {
           revalidatePath("/", "layout");
           revalidatePath("/");
+          revalidatePath("/for-organisations");
+          revalidatePath("/for-professionals");
+          revalidatePath("/books");
+          revalidatePath("/talent-and-partnerships");
           revalidatePath("/about");
-          revalidatePath("/services");
-          revalidatePath("/academy");
           revalidatePath("/contact");
           if (doc?.slug && doc.slug !== "home") {
             revalidatePath(`/${String(doc.slug)}`);
@@ -106,9 +108,11 @@ export const Pages: CollectionConfig = {
         try {
           revalidatePath("/", "layout");
           revalidatePath("/");
+          revalidatePath("/for-organisations");
+          revalidatePath("/for-professionals");
+          revalidatePath("/books");
+          revalidatePath("/talent-and-partnerships");
           revalidatePath("/about");
-          revalidatePath("/services");
-          revalidatePath("/academy");
           revalidatePath("/contact");
         } catch {
           // Ignore outside HTTP context

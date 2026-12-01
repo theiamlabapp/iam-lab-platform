@@ -12,17 +12,17 @@ export interface NavbarLinkItem {
 }
 
 const DEFAULT_NAV_LINKS: NavbarLinkItem[] = [
-  { href: "/", label: "Home" },
+  { href: "/for-organisations", label: "For Organisations" },
+  { href: "/for-professionals", label: "For Professionals" },
+  { href: "/books", label: "Books" },
+  { href: "/talent-and-partnerships", label: "Talent and Partnerships" },
   { href: "/about", label: "About" },
-  { href: "/services", label: "Services & Solutions" },
-  { href: "/academy", label: "IAM Academy" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function Navbar({
   whatsappHref,
   navLinks = DEFAULT_NAV_LINKS,
-  ctaLabel = "Talk to an IAM Specialist",
+  ctaLabel = "Talk to us",
   logoSrc,
   officialEmail = "info@theiamlab.com",
   whatsappDisplay = "+234 803 865 2760",
@@ -39,6 +39,7 @@ export function Navbar({
     "https://wa.me/2348038652760?text=Hello%20The%20IAM%20Lab%20team%2C%20I%20would%20like%20to%20speak%20with%20an%20IAM%20specialist.";
   const visibleLinks = navLinks.filter((l) => l.visible !== false && l.label?.trim() && l.href?.trim());
   const links = visibleLinks.length > 0 ? visibleLinks : DEFAULT_NAV_LINKS;
+  const resolvedCtaLabel = ctaLabel?.trim() || "Talk to us";
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -104,7 +105,7 @@ export function Navbar({
           {/* Desktop Navigation */}
           <nav
             aria-label="Main Navigation"
-            className="hidden items-center gap-8 lg:flex xl:gap-10"
+            className="hidden items-center gap-5 lg:flex xl:gap-7"
           >
             {links.map((link) => {
               const isActive =
@@ -117,7 +118,7 @@ export function Navbar({
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative py-1 text-[12px] font-semibold tracking-[0.09em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D89A43] ${
+                  className={`relative whitespace-nowrap py-1 text-[12px] font-semibold tracking-[0.06em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D89A43] ${
                     isActive
                       ? "text-[#0B1424]"
                       : "text-slate-600 hover:text-[#0B1424]"
@@ -136,15 +137,13 @@ export function Navbar({
           </nav>
 
           {/* Right Action / Mobile Trigger */}
-          <div className="flex items-center gap-3">
-            <a
-              href={specialistHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden items-center justify-center border border-[#D89A43] bg-[#D89A43] px-5 py-2.5 text-[11px] font-bold tracking-[0.12em] text-[#0B1424] uppercase shadow-xs transition-all hover:bg-[#c58832] hover:border-[#c58832] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1424] sm:inline-flex"
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              href="/contact"
+              className="hidden whitespace-nowrap items-center justify-center border border-[#D89A43] bg-[#D89A43] px-5 py-2.5 text-[11px] font-bold tracking-[0.1em] text-[#0B1424] uppercase shadow-xs transition-all hover:bg-[#c58832] hover:border-[#c58832] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1424] sm:inline-flex"
             >
-              {ctaLabel}
-            </a>
+              {resolvedCtaLabel}
+            </Link>
 
             <button
               ref={triggerBtnRef}
@@ -221,17 +220,24 @@ export function Navbar({
               })}
             </nav>
 
-            <div className="mt-10 border-t border-slate-200 pt-8">
+            <div className="mt-10 border-t border-slate-200 pt-8 space-y-3">
+              <Link
+                href="/contact"
+                onClick={() => setMobileOpen(false)}
+                className="flex w-full items-center justify-center bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase hover:bg-[#c58832]"
+              >
+                {resolvedCtaLabel}
+              </Link>
               <a
                 href={specialistHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
-                className="flex w-full items-center justify-center bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase hover:bg-[#c58832]"
+                className="flex w-full items-center justify-center border border-slate-200 px-6 py-3 text-xs font-semibold tracking-[0.1em] text-[#0B1424] uppercase hover:border-[#D89A43]"
               >
-                {ctaLabel}
+                Message on WhatsApp
               </a>
-              <p className="mt-6 text-xs text-slate-500">
+              <p className="pt-2 text-xs text-slate-500">
                 {officialEmail} &middot; WhatsApp {whatsappDisplay}
               </p>
             </div>

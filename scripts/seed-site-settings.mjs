@@ -15,11 +15,11 @@ async function main() {
       company_name, tagline, official_email, location, selar_store_url, linkedin_url, created_at, updated_at
     ) VALUES (
       'The IAM Lab',
-      'Secure identities. Simplify access. Strengthen your business.',
+      'Identity security, automation and IAM education.',
       'info@theiamlab.com',
-      'London, United Kingdom',
-      'https://selar.com/m/chiemezie-uzoma1',
-      'https://www.linkedin.com/company/theiamlab',
+      'United Kingdom · Nigeria · Online Worldwide',
+      'https://selar.com/m/TheIAMLab',
+      'https://www.linkedin.com/company/the-iam-lab/?viewAsMember=true',
       NOW(),
       NOW()
     );

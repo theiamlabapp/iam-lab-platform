@@ -10,21 +10,22 @@ export interface VisualNavItem {
 }
 
 const DEFAULT_NAV: VisualNavItem[] = [
-  { label: "Home", href: "/", visible: true },
+  { label: "For Organisations", href: "/for-organisations", visible: true },
+  { label: "For Professionals", href: "/for-professionals", visible: true },
+  { label: "Books", href: "/books", visible: true },
+  { label: "Talent and Partnerships", href: "/talent-and-partnerships", visible: true },
   { label: "About", href: "/about", visible: true },
-  { label: "Services & Solutions", href: "/services", visible: true },
-  { label: "IAM Academy", href: "/academy", visible: true },
-  { label: "Contact", href: "/contact", visible: true },
 ];
 
 const STANDARD_DESTINATIONS = [
   { label: "Home Page (/)", value: "/" },
-  { label: "About Us (/about)", value: "/about" },
-  { label: "Services & Solutions (/services)", value: "/services" },
-  { label: "IAM Academy (/academy)", value: "/academy" },
-  { label: "Contact & Consultation (/contact)", value: "/contact" },
-  { label: "Business Consultation Form (/contact?type=enterprise_consulting#contact-form)", value: "/contact?type=enterprise_consulting#contact-form" },
-  { label: "Selar Bookstore (External)", value: "https://selar.com/m/chiemezie-uzoma1" },
+  { label: "For Organisations (/for-organisations)", value: "/for-organisations" },
+  { label: "For Professionals (/for-professionals)", value: "/for-professionals" },
+  { label: "Books (/books)", value: "/books" },
+  { label: "Talent and Partnerships (/talent-and-partnerships)", value: "/talent-and-partnerships" },
+  { label: "About (/about)", value: "/about" },
+  { label: "Contact (/contact)", value: "/contact" },
+  { label: "Selar Bookstore (External)", value: "https://selar.com/m/TheIAMLab" },
 ];
 
 function isValidDestination(url: string): boolean {

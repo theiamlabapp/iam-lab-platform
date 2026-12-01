@@ -13,10 +13,14 @@ interface PageRow {
 
 const ROUTE_MAP: Record<string, string> = {
   home: "/",
+  "for-organisations": "/for-organisations",
+  "for-professionals": "/for-professionals",
+  books: "/books",
+  "talent-and-partnerships": "/talent-and-partnerships",
   about: "/about",
-  services: "/services",
-  academy: "/academy",
   contact: "/contact",
+  services: "/for-organisations",
+  academy: "/for-professionals",
 };
 
 /**
