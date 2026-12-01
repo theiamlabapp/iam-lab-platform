@@ -66,31 +66,6 @@ const PRINCIPLES = [
   },
 ] as const;
 
-interface LeaderProfile {
-  name: string;
-  role: string;
-  initials: string;
-  bio: string;
-  photoUrl?: string;
-}
-
-const DEFAULT_LEADERSHIP: LeaderProfile[] = [
-  {
-    name: "Chiemezie Uzoma",
-    role: "Co-Founder & CEO",
-    initials: "CU",
-    bio: "Leads IAM consulting, technical strategy, identity security initiatives, and professional learning. His background spans enterprise identity administration, governance, privileged access, Microsoft Entra ID, Okta, SailPoint, CyberArk, and identity automation.",
-    photoUrl: "",
-  },
-  {
-    name: "Jennifer Uzoma",
-    role: "Co-Founder & Director of Operations",
-    initials: "JU",
-    bio: "Leads operational coordination, programme administration, client experience, and partnership support for The IAM Lab.",
-    photoUrl: "",
-  },
-];
-
 const TARGET_SECTORS = [
   {
     id: "financial",
@@ -149,47 +124,10 @@ export default async function AboutPage({
   const whatsappHref = getWhatsAppHref(settings.whatsapp_number);
   const heroSec = findSection(pageData, "hero");
   const missionSec = findSection(pageData, "mission_vision");
-  const leadershipSec = findSection(pageData, "leadership_profile");
   const principlesSec = findSection(pageData, "principles_list");
   const sectorsSec = findSection(pageData, "industries_sectors");
   const closingSec = findSection(pageData, "closing_cta");
   const customSections = getCustomSections(pageData, BUILTIN_ABOUT_SECTIONS);
-
-  const leaders: LeaderProfile[] =
-    Array.isArray(leadershipSec?.items) && leadershipSec.items.length > 0
-      ? leadershipSec.items.map((item, idx) => {
-          const fallback = DEFAULT_LEADERSHIP[idx % DEFAULT_LEADERSHIP.length];
-          const fullName = String(item.name || fallback.name);
-          const computedInitials = fullName
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((w) => w[0]?.toUpperCase() || "")
-            .join("");
-          return {
-            name: fullName,
-            role: String(item.role || fallback.role),
-            initials: String(item.initials || computedInitials || fallback.initials),
-            bio: String(item.bio || fallback.bio),
-            photoUrl: typeof item.photoUrl === "string" ? item.photoUrl.trim() : "",
-          };
-        })
-      : [
-          {
-            ...DEFAULT_LEADERSHIP[0],
-            name: (leadershipSec?.name as string) || DEFAULT_LEADERSHIP[0].name,
-            role: (leadershipSec?.role as string) || DEFAULT_LEADERSHIP[0].role,
-            bio:
-              typeof leadershipSec?.bio === "string" && leadershipSec.bio
-                ? leadershipSec.bio
-                : DEFAULT_LEADERSHIP[0].bio,
-            photoUrl:
-              typeof leadershipSec?.photoUrl === "string"
-                ? leadershipSec.photoUrl.trim()
-                : "",
-          },
-          DEFAULT_LEADERSHIP[1],
-        ];
 
   const principlesList =
     Array.isArray(principlesSec?.items) && principlesSec.items.length > 0
@@ -328,64 +266,7 @@ export default async function AboutPage({
         </div>
       </section>
 
-      {/* 3. Executive Leadership (Clean Client-Verified Content Only) */}
-      <section className="border-b border-white/10 bg-[#0B1424] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <FadeIn className="max-w-3xl">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
-              <span className="font-mono text-xs font-semibold tracking-[0.25em] text-[#D89A43] uppercase">
-                {leadershipSec?.badge || "Leadership"}
-              </span>
-            </div>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              {leadershipSec?.headline || "Advisory strategy & operational delivery."}
-            </h2>
-          </FadeIn>
-
-          <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
-            {leaders.map((leader, idx) => (
-              <FadeIn
-                key={leader.name}
-                delay={idx * 0.1}
-                className="border border-white/15 bg-[#14243B]/45 p-8 sm:p-10"
-              >
-                <div className="flex items-center gap-5 border-b border-white/10 pb-6">
-                  {leader.photoUrl ? (
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden border border-[#D89A43]/60 bg-[#0B1424]">
-                      <Image
-                        src={leader.photoUrl}
-                        alt={`${leader.name} — ${leader.role}`}
-                        fill
-                        sizes="64px"
-                        className="object-cover object-center"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-[#D89A43]/60 bg-[#0B1424] font-mono text-xl font-bold text-[#D89A43]">
-                      {leader.initials}
-                    </div>
-                  )}
-                  <div>
-                    <h3 className="text-xl font-bold text-white">
-                      {leader.name}
-                    </h3>
-                    <p className="mt-1 text-xs font-semibold tracking-wide text-[#D89A43] uppercase">
-                      {leader.role}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-5 text-sm leading-relaxed text-slate-300">
-                  {leader.bio}
-                </p>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. What Guides Our Work (Subtle Network Pattern Behind White Surface) */}
+      {/* 3. What Guides Our Work (Subtle Network Pattern Behind White Surface) */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-white py-24 sm:py-32">
         <SubtleNetworkBackdrop />
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">

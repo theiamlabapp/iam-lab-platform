@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
 import { PlatformLogoMarquee } from "@/components/PlatformLogoMarquee";
+import { SubtleNetworkBackdrop } from "@/components/SubtleNetworkBackdrop";
 import {
   findSection,
   getCustomSections,
@@ -145,7 +146,7 @@ export default async function ForOrganisationsPage({
         </div>
       )}
 
-      {/* Hero */}
+      {/* Hero (Focused — Platforms Strip Moved Below Capabilities) */}
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-16 text-white sm:py-24">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <Image
@@ -156,7 +157,7 @@ export default async function ForOrganisationsPage({
             sizes="100vw"
             className="object-cover object-center opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/80 to-[#14243B]/75" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/78 to-[#14243B]/75" />
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="max-w-3xl">
@@ -193,8 +194,6 @@ export default async function ForOrganisationsPage({
               </a>
             </div>
           </div>
-
-          <PlatformLogoMarquee />
         </div>
       </section>
 
@@ -210,13 +209,18 @@ export default async function ForOrganisationsPage({
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <p className="mt-6 mb-2 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase md:hidden">
+            <span>Swipe capabilities</span>
+            <span aria-hidden="true">&rarr;</span>
+          </p>
+
+          <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
             {capabilities.map((cap) => {
               const CapIcon = cap.Icon;
               return (
                 <div
                   key={cap.title}
-                  className="flex flex-col rounded-sm border border-slate-200 bg-white p-7 transition-colors hover:border-[#D89A43]"
+                  className="flex w-[82%] shrink-0 snap-start flex-col rounded-sm border border-slate-200 bg-white p-7 transition-colors hover:border-[#D89A43] sm:w-[60%] md:w-auto md:shrink"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
@@ -242,9 +246,26 @@ export default async function ForOrganisationsPage({
         </div>
       </section>
 
-      {/* Delivery Approach */}
-      <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
+      {/* Supported Identity Ecosystems — Platforms We Work With */}
+      <section className="border-b border-white/10 bg-[#0B1424] py-14 text-white sm:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="max-w-2xl">
+            <h2 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+              Supported identity ecosystems
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              Vendor-aware consulting and implementation across cloud directories, IGA platforms, SSO, and privileged access systems.
+            </p>
+          </div>
+          <PlatformLogoMarquee />
+        </div>
+      </section>
+
+      {/* Delivery Approach — Subtle Network Backdrop Matching About Us */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white py-20 sm:py-24">
+        <SubtleNetworkBackdrop />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
               How Consulting Works
@@ -254,16 +275,21 @@ export default async function ForOrganisationsPage({
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <p className="mt-6 mb-2 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase md:hidden">
+            <span>Swipe stages</span>
+            <span aria-hidden="true">&rarr;</span>
+          </p>
+
+          <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
             {DELIVERY_PRINCIPLES.map((item) => {
               const StepIcon = item.Icon;
               return (
                 <div
                   key={item.step}
-                  className="rounded-sm border border-slate-200 bg-[#F7F6F2] p-7"
+                  className="w-[82%] shrink-0 snap-start rounded-sm border border-slate-200 bg-white/95 p-7 shadow-xs sm:w-[60%] md:w-auto md:shrink"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-slate-200 bg-white text-[#B07424]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
                       <StepIcon className="h-4.5 w-4.5" aria-hidden="true" />
                     </div>
                     <span className="font-mono text-xs font-bold text-[#B07424]">
@@ -285,9 +311,20 @@ export default async function ForOrganisationsPage({
 
       <CustomCmsSections sections={customSections} whatsappHref={whatsappHref} />
 
-      {/* Closing CTA */}
-      <section className="bg-[#14243B] py-16 text-white sm:py-20">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
+      {/* Closing CTA with Subtle Executive Backdrop */}
+      <section className="relative overflow-hidden bg-[#14243B] py-16 text-white sm:py-20">
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <Image
+            src="/brand/executive-consulting.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-24"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#14243B]/85 to-[#0B1424]/90" />
+        </div>
+
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               {closingSec?.headline ||

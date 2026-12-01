@@ -76,6 +76,16 @@ export async function Footer() {
                   {settings.official_email}
                 </a>
               </li>
+              {settings.phone && (
+                <li>
+                  <a
+                    href={`tel:${settings.phone.replace(/\s+/g, "")}`}
+                    className="text-slate-300 transition-colors hover:text-white"
+                  >
+                    UK Tel: {settings.phone}
+                  </a>
+                </li>
+              )}
               {settings.whatsapp_number && (
                 <li>
                   <a
@@ -87,9 +97,6 @@ export async function Footer() {
                     WhatsApp: {settings.whatsapp_number}
                   </a>
                 </li>
-              )}
-              {settings.phone && settings.phone !== settings.whatsapp_number && (
-                <li className="text-slate-400">Tel: {settings.phone}</li>
               )}
               <li className="text-xs leading-relaxed text-slate-400">
                 United Kingdom · Nigeria · Online Worldwide

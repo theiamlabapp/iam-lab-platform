@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Globe, Mail, MessageCircle } from "lucide-react";
+import { Globe, Mail, MessageCircle, Phone } from "lucide-react";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
@@ -134,6 +134,23 @@ export default async function ContactPage({
                     </a>
                   </div>
                 </div>
+
+                {settings.phone && (
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[11px] text-[#718096] uppercase">UK Telephone</p>
+                      <a
+                        href={`tel:${settings.phone.replace(/\s+/g, "")}`}
+                        className="mt-0.5 block font-semibold text-[#0B1424] transition-colors hover:text-[#B07424]"
+                      >
+                        {settings.phone}
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {settings.whatsapp_number && (
                   <div className="flex items-start gap-3">

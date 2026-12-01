@@ -105,7 +105,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   official_email: "info@theiamlab.com",
   location: "United Kingdom · Nigeria · Online Worldwide",
   address: "United Kingdom · Nigeria · Online Worldwide",
-  phone: "+44 20 8090 1234",
+  phone: "+44 7780 292398",
   whatsapp_number: OFFICIAL_WHATSAPP_FALLBACK,
   map_embed_url: "",
   selar_store_url: "https://selar.com/m/TheIAMLab",

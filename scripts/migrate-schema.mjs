@@ -80,7 +80,7 @@ async function migrate() {
   // 5. Site settings enhancements & deduplication (single authoritative row)
   await client.query(`
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS address TEXT DEFAULT 'United Kingdom · Nigeria · Online Worldwide';
-    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT '+44 20 8090 1234';
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT '+44 7780 292398';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS whatsapp_number VARCHAR(64) DEFAULT '+234 803 865 2760';
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS map_embed_url TEXT;
     ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS logo_light_url TEXT DEFAULT '/brand/the-iam-lab-logo-light.png';

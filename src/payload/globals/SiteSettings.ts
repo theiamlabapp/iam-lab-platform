@@ -121,8 +121,8 @@ export const SiteSettings: GlobalConfig = {
             {
               name: "phone",
               type: "text",
-              defaultValue: "+44 20 8090 1234",
-              label: "Telephone / Contact Number",
+              defaultValue: "+44 7780 292398",
+              label: "UK Telephone / Contact Number",
             },
             {
               name: "whatsappNumber",

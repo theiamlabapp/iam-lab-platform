@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Award, BookOpenCheck, Globe, Layers, Quote, Star } from "lucide-react";
 import { BooksShowcase } from "@/components/BooksShowcase";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
 import {
@@ -18,8 +19,59 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Books & Technical Guides",
   description:
-    "IAM books, technical lab guides, automation resources, and interview preparation materials published by The IAM Lab.",
+    "IAM books, technical lab guides, automation resources, and interview preparation materials published by The IAM Lab — 1,000+ copies sold worldwide.",
 };
+
+const TRUST_HIGHLIGHTS = [
+  {
+    metric: "1,000+",
+    label: "Copies Sold Worldwide",
+    detail: "Adopted by IAM analysts, identity engineers, and career changers internationally.",
+    Icon: Award,
+  },
+  {
+    metric: "4",
+    label: "Applied Technical Guides",
+    detail: "Covering Microsoft Entra ID, IAM interviews, Graph automation, and live lab practice.",
+    Icon: BookOpenCheck,
+  },
+  {
+    metric: "100%",
+    label: "Scenario-Led Content",
+    detail: "Written directly from real identity engineering, troubleshooting, and delivery workflows.",
+    Icon: Layers,
+  },
+  {
+    metric: "Global",
+    label: "Digital Access",
+    detail: "Instant online availability for readers across the UK, Nigeria, Europe, and North America.",
+    Icon: Globe,
+  },
+];
+
+const READER_REVIEWS = [
+  {
+    quote:
+      "The Entra ID interview guide helped me move beyond memorising definitions. Explaining Conditional Access, PIM, and app registrations through real scenarios made every interview conversation much sharper.",
+    reader: "T.A.",
+    role: "IAM Analyst · United Kingdom",
+    book: "Microsoft Entra ID Interview Questions and Answers",
+  },
+  {
+    quote:
+      "IAM Automation in Practice is practical from page one. Having real Joiner-Mover-Leaver patterns using PowerShell and Microsoft Graph saved weeks of trial and error in our identity operations.",
+    reader: "K.M.",
+    role: "Identity Engineer · North America",
+    book: "IAM Automation in Practice",
+  },
+  {
+    quote:
+      "Click by Click bridged the gap between reading about Entra ID and actually configuring policies inside my own trial tenant. Clear structure and easy to follow step by step.",
+    reader: "D.O.",
+    role: "IT Security Specialist · Nigeria",
+    book: "Click by Click: Entra ID Lab Guide",
+  },
+];
 
 const BUILTIN_BOOKS_SECTIONS = new Set(["hero", "books_list", "closing_cta"]);
 
@@ -55,7 +107,7 @@ export default async function BooksPage({
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center opacity-30"
+            className="object-cover object-center opacity-32"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/82 to-[#14243B]/78" />
         </div>
@@ -99,8 +151,113 @@ export default async function BooksPage({
             selarUrl={siteSettings.selar_store_url}
             showDescriptions
           />
+        </div>
+      </section>
 
-          <div className="mt-14 flex flex-col justify-between gap-6 rounded-sm border border-slate-200 bg-white p-8 sm:flex-row sm:items-center">
+      {/* Trusted By Readers Worldwide — 1,000+ Copies Sold */}
+      <section className="border-b border-slate-200 bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-8 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+                Verified Reader Adoption
+              </p>
+              <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#0B1424] sm:text-3xl">
+                1,000+ copies sold across global IAM teams
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-[#718096]">
+              Trusted by practitioners building real-world capability across Microsoft Entra ID, governance, automation, and interviews.
+            </p>
+          </div>
+
+          <p className="mt-6 mb-2 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase md:hidden">
+            <span>Swipe reader stats</span>
+            <span aria-hidden="true">&rarr;</span>
+          </p>
+
+          <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-8 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
+            {TRUST_HIGHLIGHTS.map((item) => {
+              const ItemIcon = item.Icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex w-[78%] shrink-0 snap-start flex-col rounded-sm border border-slate-200 bg-[#F7F6F2] p-6 sm:w-[55%] md:w-auto md:shrink"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-2xl font-extrabold tracking-tight text-[#0B1424] sm:text-3xl">
+                      {item.metric}
+                    </span>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-slate-200 bg-white text-[#B07424]">
+                      <ItemIcon className="h-4.5 w-4.5" aria-hidden="true" />
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-[#0B1424]">
+                    {item.label}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#718096]">
+                    {item.detail}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Reader Reviews */}
+      <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+              <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
+                Reader Reviews
+              </p>
+            </div>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
+              What IAM practitioners say
+            </h2>
+          </div>
+
+          <p className="mt-6 mb-2 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase md:hidden">
+            <span>Swipe reviews</span>
+            <span aria-hidden="true">&rarr;</span>
+          </p>
+
+          <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
+            {READER_REVIEWS.map((review) => (
+              <div
+                key={review.reader}
+                className="flex w-[84%] shrink-0 snap-start flex-col rounded-sm border border-slate-200 bg-white p-7 shadow-xs sm:w-[62%] md:w-auto md:shrink"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1 text-[#D89A43]" aria-label="5 out of 5 rating">
+                    {[0, 1, 2, 3, 4].map((star) => (
+                      <Star key={star} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    ))}
+                  </div>
+                  <Quote className="h-4.5 w-4.5 text-slate-300" aria-hidden="true" />
+                </div>
+
+                <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-700">
+                  &ldquo;{review.quote}&rdquo;
+                </p>
+
+                <div className="mt-6 border-t border-slate-100 pt-4">
+                  <p className="text-sm font-bold text-[#0B1424]">
+                    {review.reader}
+                  </p>
+                  <p className="text-xs text-[#718096]">{review.role}</p>
+                  <p className="mt-1 font-mono text-[11px] font-medium text-[#B07424]">
+                    {review.book}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-12 flex flex-col justify-between gap-6 rounded-sm border border-slate-200 bg-white p-8 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-xl font-bold text-[#0B1424]">
                 Need guidance choosing the right publication or pathway?
