@@ -359,7 +359,7 @@ export default async function AboutPage({
       {/* Where We Work — International by Design */}
       <section className="border-b border-slate-200 bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="relative overflow-hidden rounded-sm border border-[#14243B] bg-[#0B1424] p-8 text-white sm:p-10">
+          <div className="relative overflow-hidden rounded-sm border border-[#14243B] bg-[#0B1424] px-4 py-6 text-white sm:p-10">
             <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
               <Image
                 src={whereSec?.bgImage || "/brand/office-architecture.jpg"}
@@ -383,17 +383,17 @@ export default async function AboutPage({
                     "Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone."}
                 </p>
               </div>
-              <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2.5 shrink-0">
-                <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B] px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
+              <div className="flex flex-nowrap items-center gap-1 sm:gap-2.5 shrink-0">
+                <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B] px-2 py-1 text-[9.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
                   {String(whereSec?.location1 || "United Kingdom")}
                 </span>
-                <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B] px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
+                <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B] px-2 py-1 text-[9.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
                   {String(whereSec?.location2 || "Nigeria")}
                 </span>
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#D89A43]/50 bg-[#14243B] px-2.5 py-1.5 text-[10.5px] font-semibold text-[#D89A43] sm:px-4 sm:py-2 sm:text-xs">
-                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] border border-[#D89A43]/50 bg-[#14243B] px-2 py-1 text-[9.5px] font-semibold text-[#D89A43] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-xs">
+                  <span className="relative flex h-1.5 w-1.5 shrink-0 sm:h-2 sm:w-2" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] sm:h-2 sm:w-2" />
                   </span>
                   <span>{String(whereSec?.liveLabel || "Online worldwide")}</span>
                 </span>

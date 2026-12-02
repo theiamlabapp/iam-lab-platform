@@ -6,7 +6,7 @@ export default function FrontendLoading() {
       role="status"
       aria-live="polite"
       aria-label="Loading page"
-      className="flex min-h-[60vh] w-full flex-col items-center justify-center bg-[#F7F6F2] px-6 py-12"
+      className="flex min-h-[70vh] w-full flex-col items-center justify-center bg-[#F7F6F2] px-6 py-12"
     >
       <div className="relative mb-4 h-12 w-12 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-md ring-1 ring-slate-200">
         <Image
