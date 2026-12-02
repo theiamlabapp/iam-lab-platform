@@ -4,7 +4,6 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { PlatformLogoMarquee } from "./PlatformLogoMarquee";
 
 interface HomeHeroProps {
   badge?: string;
@@ -52,7 +51,7 @@ export function HomeHero({
 
       <div className="pointer-events-none absolute inset-0 bg-architectural-grid-dark opacity-30" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-16 pb-12 sm:px-8 sm:pt-20 sm:pb-14 lg:px-12 lg:pt-24 lg:pb-16">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-20 pb-20 sm:px-8 sm:pt-24 sm:pb-24 lg:px-12 lg:pt-28 lg:pb-28">
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -90,8 +89,6 @@ export function HomeHero({
             </Link>
           </div>
         </motion.div>
-
-        <PlatformLogoMarquee />
       </div>
     </section>
   );

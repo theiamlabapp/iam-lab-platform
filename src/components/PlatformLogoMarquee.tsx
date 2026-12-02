@@ -83,17 +83,49 @@ const PLATFORMS: PlatformBrand[] = [
   },
 ];
 
-function PlatformTile({ item }: { item: PlatformBrand }) {
+function PlatformTile({
+  item,
+  variant = "dark",
+}: {
+  item: PlatformBrand;
+  variant?: "dark" | "light";
+}) {
+  const isLight = variant === "light";
+
   return (
-    <div className="flex shrink-0 items-center gap-3 rounded-sm border border-white/12 bg-[#111D30]/90 px-4 py-3 text-left transition-colors hover:border-[#D89A43]/60 hover:bg-[#16253C]">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-white/10 bg-[#0B1424]">
+    <div
+      className={
+        isLight
+          ? "flex shrink-0 items-center gap-3 rounded-sm border border-slate-200 bg-[#F7F6F2]/95 px-4 py-3 text-left shadow-xs transition-colors hover:border-[#D89A43] hover:bg-white"
+          : "flex shrink-0 items-center gap-3 rounded-sm border border-white/12 bg-[#111D30]/90 px-4 py-3 text-left transition-colors hover:border-[#D89A43]/60 hover:bg-[#16253C]"
+      }
+    >
+      <span
+        className={
+          isLight
+            ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-[#0B1424]"
+            : "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-white/10 bg-[#0B1424]"
+        }
+      >
         {item.icon}
       </span>
       <div className="min-w-0">
-        <p className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">
+        <p
+          className={
+            isLight
+              ? "whitespace-nowrap text-sm font-semibold tracking-tight text-[#0B1424]"
+              : "whitespace-nowrap text-sm font-semibold tracking-tight text-white"
+          }
+        >
           {item.name}
         </p>
-        <p className="whitespace-nowrap font-mono text-[10px] tracking-[0.06em] text-slate-400">
+        <p
+          className={
+            isLight
+              ? "whitespace-nowrap font-mono text-[10px] tracking-[0.06em] text-[#718096]"
+              : "whitespace-nowrap font-mono text-[10px] tracking-[0.06em] text-slate-400"
+          }
+        >
           {item.category}
         </p>
       </div>
@@ -101,16 +133,40 @@ function PlatformTile({ item }: { item: PlatformBrand }) {
   );
 }
 
-export function PlatformLogoMarquee() {
+export function PlatformLogoMarquee({
+  variant = "dark",
+  embedded = true,
+}: {
+  variant?: "dark" | "light";
+  embedded?: boolean;
+} = {}) {
   const shouldReduceMotion = useReducedMotion();
+  const isLight = variant === "light";
 
   return (
-    <div className="mx-auto mt-10 max-w-7xl border-t border-white/10 pt-8 sm:mt-14 sm:pt-10">
-      <div className="mb-4 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[#D89A43] uppercase">
-          Platforms We Work With
-        </p>
-        <p className="text-xs text-slate-400">
+    <div
+      className={
+        embedded
+          ? "mx-auto mt-10 max-w-7xl border-t border-white/10 pt-8 sm:mt-14 sm:pt-10"
+          : "mx-auto max-w-7xl"
+      }
+    >
+      <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          {!embedded && (
+            <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
+          )}
+          <p
+            className={
+              isLight
+                ? "font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase"
+                : "font-mono text-[11px] font-semibold tracking-[0.22em] text-[#D89A43] uppercase"
+            }
+          >
+            Platforms We Work With
+          </p>
+        </div>
+        <p className={isLight ? "text-xs text-[#718096]" : "text-xs text-slate-400"}>
           Enterprise identity directories, IGA, SSO, lifecycle automation &amp; PAM ecosystems
         </p>
       </div>
@@ -121,7 +177,7 @@ export function PlatformLogoMarquee() {
           aria-label="Platforms we work with"
         >
           {PLATFORMS.map((platform) => (
-            <PlatformTile key={platform.id} item={platform} />
+            <PlatformTile key={platform.id} item={platform} variant={variant} />
           ))}
         </div>
       ) : (
@@ -130,22 +186,26 @@ export function PlatformLogoMarquee() {
           aria-label="Platforms we work with"
         >
           <div
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#0B1424] to-transparent sm:w-16"
+            className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r sm:w-16 ${
+              isLight ? "from-white to-transparent" : "from-[#0B1424] to-transparent"
+            }`}
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#0B1424] to-transparent sm:w-16"
+            className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l sm:w-16 ${
+              isLight ? "from-white to-transparent" : "from-[#0B1424] to-transparent"
+            }`}
             aria-hidden="true"
           />
 
           <div className="group flex w-max">
             <div className="animate-marquee group-hover:[animation-play-state:paused] flex items-center gap-3 pr-3">
               {PLATFORMS.map((platform) => (
-                <PlatformTile key={platform.id} item={platform} />
+                <PlatformTile key={platform.id} item={platform} variant={variant} />
               ))}
               {PLATFORMS.map((platform) => (
                 <div key={`${platform.id}-dup`} aria-hidden="true">
-                  <PlatformTile item={platform} />
+                  <PlatformTile item={platform} variant={variant} />
                 </div>
               ))}
             </div>

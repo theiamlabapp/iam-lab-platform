@@ -17,6 +17,7 @@ import { BooksShowcase } from "@/components/BooksShowcase";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
 import { HomeHero } from "@/components/HomeHero";
 import { FadeIn } from "@/components/MotionWrappers";
+import { PlatformLogoMarquee } from "@/components/PlatformLogoMarquee";
 import { SubtleNetworkBackdrop } from "@/components/SubtleNetworkBackdrop";
 import {
   findSection,
@@ -240,7 +241,7 @@ export default async function HomePage({
         </div>
       )}
 
-      {/* 1. Hero + Platforms We Work With */}
+      {/* 1. Hero */}
       <HomeHero
         badge={heroSec?.badge || "International Identity Security and IAM Education"}
         headline={
@@ -259,6 +260,14 @@ export default async function HomePage({
         ctaSecondaryLabel={heroSec?.ctaSecondary?.label || "For Professionals"}
         ctaSecondaryHref={heroSec?.ctaSecondary?.href || "/for-professionals"}
       />
+
+      {/* Platforms We Work With — White Surface + Subtle Global Network Backdrop */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white py-12 sm:py-16">
+        <SubtleNetworkBackdrop />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <PlatformLogoMarquee variant="light" embedded={false} />
+        </div>
+      </section>
 
       {/* 2. What We Do — Six Ways We Work */}
       <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">

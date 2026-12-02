@@ -112,7 +112,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   linkedin_url: "https://www.linkedin.com/company/the-iam-lab/?viewAsMember=true",
   instagram_url: "",
   twitter_url: "",
-  facebook_url: "",
+  facebook_url: "https://www.facebook.com/share/19xdehMGGM/",
   tiktok_url: "",
   youtube_url: "https://youtu.be/zcTk29QbK88?si=3J3jzt6LH9cRCtRz",
   show_instagram: true,
