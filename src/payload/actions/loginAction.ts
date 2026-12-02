@@ -3,6 +3,7 @@
 import configPromise from "@payload-config";
 import { getPayload } from "payload";
 import { cookies, headers } from "next/headers";
+import { isTransientDbError, withTransientDbRetry } from "@/lib/dbPool";
 
 export interface LoginActionResult {
   success: boolean;
@@ -34,13 +35,17 @@ export async function loginAdminAction(formData: {
     const config = await configPromise;
     const payload = await getPayload({ config });
 
-    const result = await payload.login({
-      collection: "users",
-      data: {
-        email: cleanEmail,
-        password,
-      },
-    });
+    const result = await withTransientDbRetry(
+      () =>
+        payload.login({
+          collection: "users",
+          data: {
+            email: cleanEmail,
+            password,
+          },
+        }),
+      { maxRetries: 2, baseDelayMs: 220, label: "loginAdminAction" }
+    );
 
     if (result && result.token && result.user) {
       const cookieStore = await cookies();
@@ -50,13 +55,12 @@ export async function loginAdminAction(formData: {
         proto === "https" ||
         (!hdrs.get("host")?.includes("localhost") && process.env.NODE_ENV === "production");
 
-      // Set the standard Payload CMS auth token cookie in response headers
       cookieStore.set("payload-token", result.token, {
         path: "/",
         httpOnly: true,
         sameSite: "lax",
         secure: isHttps,
-        maxAge: 43200, // 12 hours matching tokenExpiration
+        maxAge: 604800, // 7 days matching tokenExpiration
       });
 
       const userDoc = result.user as unknown as Record<string, unknown>;
@@ -77,7 +81,15 @@ export async function loginAdminAction(formData: {
       error: "The email or password provided is incorrect. Please verify your credentials.",
     };
   } catch (err: unknown) {
-    console.error("[loginAdminAction] Authentication failure:", err);
+    console.error("[loginAdminAction] Authentication error:", err);
+
+    if (isTransientDbError(err)) {
+      return {
+        success: false,
+        error: "Database connection is momentarily busy. Please click Sign In again.",
+      };
+    }
+
     const errObj = err as { message?: string; name?: string } | undefined;
     const msg = errObj?.message || "";
     if (msg.includes("locked") || errObj?.name === "LockedAuth") {

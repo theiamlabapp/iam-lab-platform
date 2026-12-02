@@ -549,8 +549,10 @@ export function ContactForm({
 
       {/* Google reCAPTCHA Verification (when enabled in Global Site Settings) */}
       {shouldUseRecaptcha && recaptchaVersion === "v2_checkbox" && (
-        <div>
-          <div ref={recaptchaContainerRef} />
+        <div className="w-full overflow-hidden">
+          <div className="origin-top-left scale-[0.82] min-[375px]:scale-[0.9] min-[420px]:scale-100">
+            <div ref={recaptchaContainerRef} />
+          </div>
           {errors.recaptcha && (
             <p className="mt-1.5 text-xs text-rose-600">{errors.recaptcha}</p>
           )}

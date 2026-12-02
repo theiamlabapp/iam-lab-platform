@@ -1,4 +1,5 @@
 import { Pool, type QueryResult, type QueryResultRow } from "pg";
+import { resolveRuntimeDatabaseUri } from "./dbUri";
 
 declare global {
   var __iamLabPgPool: Pool | undefined;
@@ -90,9 +91,7 @@ export async function withTransientDbRetry<T>(
  * Sized tightly to avoid exhausting Supabase Session Pooler client limits across concurrent lambdas.
  */
 export function getDbPool(): Pool | null {
-  const rawDbUri = (process.env.DATABASE_URI || "")
-    .trim()
-    .replace(/^["']|["']$/g, "");
+  const rawDbUri = resolveRuntimeDatabaseUri(process.env.DATABASE_URI);
 
   if (!rawDbUri) return null;
 
@@ -104,8 +103,8 @@ export function getDbPool(): Pool | null {
         process.env.NODE_ENV === "production"
           ? { rejectUnauthorized: false }
           : undefined,
-      max: 3,
-      idleTimeoutMillis: 10000,
+      max: 2,
+      idleTimeoutMillis: 3000,
       connectionTimeoutMillis: 12000,
       allowExitOnIdle: true,
       keepAlive: true,

@@ -38,6 +38,27 @@ export function AdminNav(props: AdminNavProps) {
     avatarUrl?: string;
   }>({});
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [cacheState, setCacheState] = useState<"idle" | "clearing" | "cleared" | "error">("idle");
+
+  const handleClearCache = async () => {
+    if (cacheState === "clearing") return;
+    setCacheState("clearing");
+    try {
+      const res = await fetch("/api/admin/revalidate", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        setCacheState("error");
+      } else {
+        setCacheState("cleared");
+      }
+    } catch {
+      setCacheState("error");
+    } finally {
+      window.setTimeout(() => setCacheState("idle"), 2800);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -356,6 +377,45 @@ export function AdminNav(props: AdminNavProps) {
 
         {/* Bottom User & System Controls */}
         <div className="iam-sidebar-footer">
+          <button
+            type="button"
+            onClick={handleClearCache}
+            disabled={cacheState === "clearing"}
+            className="iam-sidebar-public-link"
+            style={{
+              width: "100%",
+              cursor: cacheState === "clearing" ? "wait" : "pointer",
+              borderColor:
+                cacheState === "cleared"
+                  ? "rgba(52, 211, 153, 0.55)"
+                  : cacheState === "error"
+                  ? "rgba(248, 113, 113, 0.55)"
+                  : undefined,
+              color:
+                cacheState === "cleared"
+                  ? "#6EE7B7"
+                  : cacheState === "error"
+                  ? "#FCA5A5"
+                  : undefined,
+            }}
+            title="Clear edge website cache immediately"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>
+              {cacheState === "clearing"
+                ? "Clearing Cache..."
+                : cacheState === "cleared"
+                ? "Cache Cleared ✓"
+                : cacheState === "error"
+                ? "Retry Clear Cache"
+                : "Refresh Site Cache"}
+            </span>
+          </button>
+
           <Link
             href="/"
             prefetch={false}

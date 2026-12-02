@@ -89,7 +89,7 @@ export function NotificationBell() {
 
     const interval = window.setInterval(() => {
       void fetchNotifications();
-    }, 30000);
+    }, 60000);
     const onVisibility = () => {
       if (document.visibilityState === "visible") void fetchNotifications();
     };

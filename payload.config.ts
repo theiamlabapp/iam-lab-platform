@@ -10,11 +10,12 @@ import { Pages } from "./src/payload/collections/Pages";
 import { Users } from "./src/payload/collections/Users";
 import { smtpEmailAdapter } from "./src/payload/email/smtpAdapter";
 import { SiteSettings } from "./src/payload/globals/SiteSettings";
+import { resolveRuntimeDatabaseUri } from "./src/lib/dbUri";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-const rawDbUri = (process.env.DATABASE_URI || "").trim().replace(/^["']|["']$/g, "");
+const rawDbUri = resolveRuntimeDatabaseUri(process.env.DATABASE_URI);
 const rawSecret = (
   process.env.PAYLOAD_SECRET ||
   "the-iam-lab-enterprise-production-payload-secret-key-32chars"
@@ -86,8 +87,8 @@ export default buildConfig({
         process.env.NODE_ENV === "production"
           ? { rejectUnauthorized: false }
           : undefined,
-      max: 3,
-      idleTimeoutMillis: 10000,
+      max: 2,
+      idleTimeoutMillis: 3000,
       connectionTimeoutMillis: 12000,
       allowExitOnIdle: true,
       keepAlive: true,

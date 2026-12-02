@@ -4,8 +4,8 @@ import { isAdminAccess, isAuthenticatedOrSelf } from "../access/roles";
 export const Users: CollectionConfig = {
   slug: "users",
   auth: {
-    tokenExpiration: 43200, // 12 hours to avoid unexpected mid-session logouts
-    maxLoginAttempts: 5,
+    tokenExpiration: 604800, // 7 days to preserve persistent admin sessions
+    maxLoginAttempts: 25,
     lockTime: 600 * 1000,
     forgotPassword: {
       generateEmailSubject: () => "The IAM Lab — Administrator Password Reset",
