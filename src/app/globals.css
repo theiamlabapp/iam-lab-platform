@@ -69,6 +69,23 @@
   }
 }
 
+@keyframes iamPreloaderBar {
+  0% {
+    transform: scaleX(0.06);
+  }
+  65% {
+    transform: scaleX(0.84);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.iam-preloader-bar {
+  transform-origin: left center;
+  animation: iamPreloaderBar 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .headline-glow {
   background-image: linear-gradient(
     105deg,
