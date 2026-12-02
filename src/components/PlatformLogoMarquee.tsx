@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
 interface PlatformBrand {
@@ -142,6 +142,103 @@ export function PlatformLogoMarquee({
 } = {}) {
   const shouldReduceMotion = useReducedMotion();
   const isLight = variant === "light";
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const firstSetRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const draggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const container = scrollRef.current;
+    const firstSet = firstSetRef.current;
+    if (!container || !firstSet) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speedPxPerSec = 42;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!pausedRef.current && !draggingRef.current) {
+        const setWidth = firstSet.offsetWidth;
+        if (setWidth > 0) {
+          let next = container.scrollLeft + speedPxPerSec * dt;
+          if (next >= setWidth) {
+            next -= setWidth;
+          }
+          container.scrollLeft = next;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, [shouldReduceMotion]);
+
+  const pauseTemporarily = (ms = 1400) => {
+    pausedRef.current = true;
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      pausedRef.current = false;
+    }, ms);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const container = scrollRef.current;
+    if (!container) return;
+    draggingRef.current = true;
+    dragStartXRef.current = e.clientX;
+    dragStartScrollRef.current = container.scrollLeft;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current || !scrollRef.current) return;
+    const dx = e.clientX - dragStartXRef.current;
+    const setWidth = firstSetRef.current?.offsetWidth || 0;
+    let target = dragStartScrollRef.current - dx;
+    if (setWidth > 0) {
+      if (target < 0) {
+        target += setWidth;
+        dragStartScrollRef.current += setWidth;
+      } else if (target >= setWidth) {
+        target -= setWidth;
+        dragStartScrollRef.current -= setWidth;
+      }
+    }
+    scrollRef.current.scrollLeft = target;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    pauseTemporarily(1200);
+  };
+
+  const handleScrollWrap = () => {
+    if (shouldReduceMotion) return;
+    const container = scrollRef.current;
+    const firstSet = firstSetRef.current;
+    if (!container || !firstSet) return;
+    const setWidth = firstSet.offsetWidth;
+    if (setWidth > 0 && container.scrollLeft >= setWidth) {
+      container.scrollLeft -= setWidth;
+    }
+  };
 
   return (
     <div
@@ -173,7 +270,7 @@ export function PlatformLogoMarquee({
 
       {shouldReduceMotion ? (
         <div
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+          className="flex gap-3 overflow-x-auto pb-1 no-scrollbar touch-pan-x"
           aria-label="Platforms we work with"
         >
           {PLATFORMS.map((platform) => (
@@ -181,32 +278,49 @@ export function PlatformLogoMarquee({
           ))}
         </div>
       ) : (
-        <div
-          className="relative overflow-hidden py-1"
-          aria-label="Platforms we work with"
-        >
+        <div className="relative" aria-label="Platforms we work with">
           <div
-            className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r sm:w-16 ${
+            className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r sm:w-14 ${
               isLight ? "from-white to-transparent" : "from-[#0B1424] to-transparent"
             }`}
             aria-hidden="true"
           />
           <div
-            className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l sm:w-16 ${
+            className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l sm:w-14 ${
               isLight ? "from-white to-transparent" : "from-[#0B1424] to-transparent"
             }`}
             aria-hidden="true"
           />
 
-          <div className="group flex w-max">
-            <div className="animate-marquee group-hover:[animation-play-state:paused] flex items-center gap-3 pr-3">
+          <div
+            ref={scrollRef}
+            onMouseEnter={() => {
+              pausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              pausedRef.current = false;
+              draggingRef.current = false;
+            }}
+            onTouchStart={() => {
+              pausedRef.current = true;
+            }}
+            onTouchEnd={() => pauseTemporarily(1600)}
+            onWheel={() => pauseTemporarily(1400)}
+            onScroll={handleScrollWrap}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className="flex overflow-x-auto py-1 no-scrollbar select-none touch-pan-x cursor-grab active:cursor-grabbing"
+          >
+            <div ref={firstSetRef} className="flex shrink-0 items-center gap-3 pr-3">
               {PLATFORMS.map((platform) => (
                 <PlatformTile key={platform.id} item={platform} variant={variant} />
               ))}
+            </div>
+            <div className="flex shrink-0 items-center gap-3 pr-3" aria-hidden="true">
               {PLATFORMS.map((platform) => (
-                <div key={`${platform.id}-dup`} aria-hidden="true">
-                  <PlatformTile item={platform} variant={variant} />
-                </div>
+                <PlatformTile key={`${platform.id}-dup`} item={platform} variant={variant} />
               ))}
             </div>
           </div>

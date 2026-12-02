@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,20 +10,15 @@ export function NavigationProgress() {
   const currentKey = `${pathname}?${searchParams?.toString() || ""}`;
 
   const [visible, setVisible] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [prevKey, setPrevKey] = useState(currentKey);
+  const prevPathRef = useRef(pathname);
   const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const trickleTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimers = () => {
     if (delayTimerRef.current) {
       clearTimeout(delayTimerRef.current);
       delayTimerRef.current = null;
-    }
-    if (trickleTimerRef.current) {
-      clearInterval(trickleTimerRef.current);
-      trickleTimerRef.current = null;
     }
     if (safetyTimerRef.current) {
       clearTimeout(safetyTimerRef.current);
@@ -34,9 +30,20 @@ export function NavigationProgress() {
     setPrevKey(currentKey);
     if (visible) {
       setVisible(false);
-      setProgress(0);
     }
   }
+
+  // Always reset scroll to top cleanly when navigating to a new page (unless navigating to a #hash)
+  useEffect(() => {
+    if (pathname !== prevPathRef.current) {
+      prevPathRef.current = pathname;
+      if (typeof window !== "undefined" && !window.location.hash) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+    }
+  }, [pathname]);
 
   useEffect(() => {
     clearTimers();
@@ -44,28 +51,17 @@ export function NavigationProgress() {
 
   useEffect(() => {
     const startNavigation = () => {
-      const reduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       clearTimers();
 
       delayTimerRef.current = setTimeout(() => {
         setVisible(true);
-        setProgress(reduced ? 75 : 22);
-
-        if (!reduced) {
-          trickleTimerRef.current = setInterval(() => {
-            setProgress((p) => (p < 88 ? p + Math.max(2, (90 - p) * 0.14) : p));
-          }, 180);
-        }
 
         // Prevent hanging indefinitely if route transition is cancelled
         safetyTimerRef.current = setTimeout(() => {
           clearTimers();
           setVisible(false);
-          setProgress(0);
         }, 8000);
-      }, 85);
+      }, 60);
     };
 
     const handleClick = (event: MouseEvent) => {
@@ -100,7 +96,6 @@ export function NavigationProgress() {
         const dest = new URL(anchor.href, window.location.href);
         if (dest.origin !== window.location.origin) return;
         const currentUrl = new URL(window.location.href);
-        // Hash scroll within the same page is synchronous
         if (dest.pathname === currentUrl.pathname && dest.search === currentUrl.search) {
           return;
         }
@@ -121,17 +116,30 @@ export function NavigationProgress() {
 
   return (
     <div
-      role="progressbar"
+      role="status"
+      aria-live="polite"
       aria-label="Loading page"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(progress)}
-      className="pointer-events-none fixed top-0 right-0 left-0 z-[100] h-[3px] bg-[#0B1424]/15"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0B1424]/35 backdrop-blur-[2px]"
     >
-      <div
-        className="h-full bg-gradient-to-r from-[#0B1424] via-[#D89A43] to-[#f0c078] transition-all duration-150 ease-out"
-        style={{ width: `${Math.min(100, Math.max(8, progress))}%` }}
-      />
+      <div className="flex flex-col items-center rounded-xl border border-slate-200/80 bg-white px-8 py-6 shadow-2xl">
+        <div className="relative mb-4 h-12 w-12 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-sm ring-1 ring-slate-200">
+          <Image
+            src="/brand/the-iam-lab-logo.png"
+            alt="The IAM Lab"
+            width={36}
+            height={36}
+            className="h-full w-full object-contain"
+            priority
+          />
+        </div>
+        <div
+          className="mb-3 h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-[#D89A43]"
+          aria-hidden="true"
+        />
+        <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#718096] uppercase">
+          Loading...
+        </span>
+      </div>
     </div>
   );
 }

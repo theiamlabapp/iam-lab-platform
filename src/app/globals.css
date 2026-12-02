@@ -82,10 +82,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
   .animate-headline-glow {
     animation: iamHeadlineGlowSweep 7.5s ease-in-out infinite;
   }

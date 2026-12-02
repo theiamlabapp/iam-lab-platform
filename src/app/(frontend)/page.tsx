@@ -318,9 +318,15 @@ export default async function HomePage({
             alt=""
             fill
             sizes="100vw"
-            className="object-cover object-center opacity-20"
+            className="object-cover object-center opacity-45 sm:opacity-50"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1424]/92 via-[#0B1424]/82 to-[#14243B]/90" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(105deg, rgba(11, 20, 36, 0.80) 0%, rgba(11, 20, 36, 0.56) 54%, rgba(11, 20, 36, 0.74) 100%)",
+            }}
+          />
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
@@ -657,15 +663,19 @@ export default async function HomePage({
                   Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2.5 shrink-0">
-                <span className="rounded-full border border-white/20 bg-[#14243B]/90 px-4 py-2 text-xs font-semibold text-white">
+              <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B]/90 px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
                   United Kingdom
                 </span>
-                <span className="rounded-full border border-white/20 bg-[#14243B]/90 px-4 py-2 text-xs font-semibold text-white">
+                <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B]/90 px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
                   Nigeria
                 </span>
-                <span className="rounded-full border border-[#D89A43]/50 bg-[#14243B]/90 px-4 py-2 text-xs font-semibold text-[#D89A43]">
-                  Online worldwide
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#D89A43]/50 bg-[#14243B]/90 px-2.5 py-1.5 text-[10.5px] font-semibold text-[#D89A43] sm:px-4 sm:py-2 sm:text-xs">
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                  </span>
+                  <span>Online worldwide</span>
                 </span>
               </div>
             </div>
