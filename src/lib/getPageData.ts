@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import { queryWithRetry } from "./dbPool";
 
 export interface PageSection extends Record<string, unknown> {
@@ -137,6 +137,33 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   recaptcha_site_key: "6LdwnjEuAAAAANcFI8csi-ssLQ0qO9flyReX3Pzi",
 };
 
+const getCachedPublishedPage = unstable_cache(
+  async (slug: string): Promise<PageData | null> => {
+    try {
+      const res = await queryWithRetry(
+        `SELECT id, title, slug, meta_description, hero_headline, hero_subheadline, status, sections, content, updated_at
+         FROM pages
+         WHERE slug = $1 AND (status = 'published' OR status IS NULL)
+         LIMIT 1;`,
+        [slug],
+        `getPageData:${slug}`
+      );
+      if (res && res.rows.length > 0) {
+        return res.rows[0] as PageData;
+      }
+      return null;
+    } catch (err) {
+      console.warn(
+        `[getPageData] Database lookup fallback for slug "${slug}":`,
+        err instanceof Error ? err.message : err
+      );
+      return null;
+    }
+  },
+  ["iamlab-published-page"],
+  { tags: ["cms-content"], revalidate: 60 }
+);
+
 /**
  * Fetches structured CMS page data from PostgreSQL. Supports authenticated draft preview.
  */
@@ -144,31 +171,26 @@ export async function getPageData(
   slug: string,
   options?: { allowDraft?: boolean }
 ): Promise<PageData | null> {
-  try {
-    await connection();
-  } catch {
-    // Allow non-request invocation safely
+  if (!options?.allowDraft) {
+    return getCachedPublishedPage(slug);
   }
 
   try {
-    const query = options?.allowDraft
-      ? `SELECT id, title, slug, meta_description, hero_headline, hero_subheadline, status, sections, content, updated_at
-         FROM pages
-         WHERE slug = $1
-         LIMIT 1;`
-      : `SELECT id, title, slug, meta_description, hero_headline, hero_subheadline, status, sections, content, updated_at
-         FROM pages
-         WHERE slug = $1 AND (status = 'published' OR status IS NULL)
-         LIMIT 1;`;
-
-    const res = await queryWithRetry(query, [slug], `getPageData:${slug}`);
+    const res = await queryWithRetry(
+      `SELECT id, title, slug, meta_description, hero_headline, hero_subheadline, status, sections, content, updated_at
+       FROM pages
+       WHERE slug = $1
+       LIMIT 1;`,
+      [slug],
+      `getPageDataDraft:${slug}`
+    );
     if (res && res.rows.length > 0) {
       return res.rows[0] as PageData;
     }
     return null;
   } catch (err) {
     console.warn(
-      `[getPageData] Database lookup fallback for slug "${slug}":`,
+      `[getPageData] Draft lookup fallback for slug "${slug}":`,
       err instanceof Error ? err.message : err
     );
     return null;
@@ -199,78 +221,80 @@ export function getCustomSections(
   );
 }
 
+const getCachedSiteSettings = unstable_cache(
+  async (): Promise<SiteSettingsData> => {
+    try {
+      const res = await queryWithRetry(
+        `SELECT company_name, tagline, official_email, location, address, phone, whatsapp_number, map_embed_url, selar_store_url, linkedin_url, instagram_url, twitter_url, facebook_url, tiktok_url, youtube_url, show_instagram, show_facebook, show_tiktok, show_linkedin, show_twitter, show_youtube, logo_light_url, logo_dark_url, header_cta_label, footer_copyright_suffix, nav_links, recaptcha_enabled, recaptcha_version, recaptcha_site_key
+         FROM site_settings
+         ORDER BY id ASC
+         LIMIT 1;`,
+        undefined,
+        "getSiteSettings"
+      );
+      if (!res || res.rows.length === 0) return DEFAULT_SITE_SETTINGS;
+
+      const r = res.rows[0];
+      const parsedNav = Array.isArray(r.nav_links) && r.nav_links.length > 0
+        ? r.nav_links
+            .filter((item: unknown): item is NavLinkItem => Boolean(item && typeof item === "object" && "label" in item && "href" in item))
+            .map((item: NavLinkItem) => ({
+              label: String(item.label),
+              href: String(item.href),
+              visible: item.visible !== false,
+            }))
+            .filter((item: NavLinkItem) => item.visible !== false && item.label.trim().length > 0)
+        : DEFAULT_SITE_SETTINGS.nav_links;
+
+      return {
+        company_name: r.company_name || DEFAULT_SITE_SETTINGS.company_name,
+        tagline: r.tagline || DEFAULT_SITE_SETTINGS.tagline,
+        official_email: r.official_email || DEFAULT_SITE_SETTINGS.official_email,
+        location: r.location || DEFAULT_SITE_SETTINGS.location,
+        address: r.address || DEFAULT_SITE_SETTINGS.address,
+        phone: r.phone || DEFAULT_SITE_SETTINGS.phone,
+        whatsapp_number: r.whatsapp_number || DEFAULT_SITE_SETTINGS.whatsapp_number,
+        map_embed_url:
+          r.map_embed_url && !String(r.map_embed_url).includes("/maps/embed?pb=")
+            ? r.map_embed_url
+            : DEFAULT_SITE_SETTINGS.map_embed_url,
+        selar_store_url: r.selar_store_url || DEFAULT_SITE_SETTINGS.selar_store_url,
+        linkedin_url: r.linkedin_url ? String(r.linkedin_url).trim() : "",
+        instagram_url: r.instagram_url ? String(r.instagram_url).trim() : "",
+        twitter_url: r.twitter_url ? String(r.twitter_url).trim() : "",
+        facebook_url: r.facebook_url ? String(r.facebook_url).trim() : "",
+        tiktok_url: r.tiktok_url ? String(r.tiktok_url).trim() : "",
+        youtube_url: r.youtube_url ? String(r.youtube_url).trim() : "",
+        show_instagram: r.show_instagram !== false,
+        show_facebook: r.show_facebook !== false,
+        show_tiktok: r.show_tiktok !== false,
+        show_linkedin: r.show_linkedin !== false,
+        show_twitter: r.show_twitter !== false,
+        show_youtube: r.show_youtube !== false,
+        logo_light_url: r.logo_light_url || DEFAULT_SITE_SETTINGS.logo_light_url,
+        logo_dark_url: r.logo_dark_url || DEFAULT_SITE_SETTINGS.logo_dark_url,
+        header_cta_label: r.header_cta_label || DEFAULT_SITE_SETTINGS.header_cta_label,
+        footer_copyright_suffix:
+          r.footer_copyright_suffix || DEFAULT_SITE_SETTINGS.footer_copyright_suffix,
+        nav_links: parsedNav.length > 0 ? parsedNav : DEFAULT_SITE_SETTINGS.nav_links,
+        recaptcha_enabled: Boolean(r.recaptcha_enabled),
+        recaptcha_version: r.recaptcha_version === "v3" ? "v3" : "v2_checkbox",
+        recaptcha_site_key:
+          typeof r.recaptcha_site_key === "string" && r.recaptcha_site_key.trim()
+            ? r.recaptcha_site_key.trim()
+            : DEFAULT_SITE_SETTINGS.recaptcha_site_key,
+      };
+    } catch {
+      return DEFAULT_SITE_SETTINGS;
+    }
+  },
+  ["iamlab-site-settings"],
+  { tags: ["cms-content"], revalidate: 60 }
+);
+
 /**
- * Fetches global site settings from Supabase with safe static defaults.
+ * Fetches global site settings from Supabase with edge data caching & instant CMS invalidation.
  */
 export async function getSiteSettings(): Promise<SiteSettingsData> {
-  try {
-    await connection();
-  } catch {
-    // Allow non-request invocation safely
-  }
-
-  try {
-    const res = await queryWithRetry(
-      `SELECT company_name, tagline, official_email, location, address, phone, whatsapp_number, map_embed_url, selar_store_url, linkedin_url, instagram_url, twitter_url, facebook_url, tiktok_url, youtube_url, show_instagram, show_facebook, show_tiktok, show_linkedin, show_twitter, show_youtube, logo_light_url, logo_dark_url, header_cta_label, footer_copyright_suffix, nav_links, recaptcha_enabled, recaptcha_version, recaptcha_site_key
-       FROM site_settings
-       ORDER BY id ASC
-       LIMIT 1;`,
-      undefined,
-      "getSiteSettings"
-    );
-    if (!res || res.rows.length === 0) return DEFAULT_SITE_SETTINGS;
-
-    const r = res.rows[0];
-    const parsedNav = Array.isArray(r.nav_links) && r.nav_links.length > 0
-      ? r.nav_links
-          .filter((item: unknown): item is NavLinkItem => Boolean(item && typeof item === "object" && "label" in item && "href" in item))
-          .map((item: NavLinkItem) => ({
-            label: String(item.label),
-            href: String(item.href),
-            visible: item.visible !== false,
-          }))
-          .filter((item: NavLinkItem) => item.visible !== false && item.label.trim().length > 0)
-      : DEFAULT_SITE_SETTINGS.nav_links;
-
-    return {
-      company_name: r.company_name || DEFAULT_SITE_SETTINGS.company_name,
-      tagline: r.tagline || DEFAULT_SITE_SETTINGS.tagline,
-      official_email: r.official_email || DEFAULT_SITE_SETTINGS.official_email,
-      location: r.location || DEFAULT_SITE_SETTINGS.location,
-      address: r.address || DEFAULT_SITE_SETTINGS.address,
-      phone: r.phone || DEFAULT_SITE_SETTINGS.phone,
-      whatsapp_number: r.whatsapp_number || DEFAULT_SITE_SETTINGS.whatsapp_number,
-      map_embed_url:
-        r.map_embed_url && !String(r.map_embed_url).includes("/maps/embed?pb=")
-          ? r.map_embed_url
-          : DEFAULT_SITE_SETTINGS.map_embed_url,
-      selar_store_url: r.selar_store_url || DEFAULT_SITE_SETTINGS.selar_store_url,
-      linkedin_url: r.linkedin_url ? String(r.linkedin_url).trim() : "",
-      instagram_url: r.instagram_url ? String(r.instagram_url).trim() : "",
-      twitter_url: r.twitter_url ? String(r.twitter_url).trim() : "",
-      facebook_url: r.facebook_url ? String(r.facebook_url).trim() : "",
-      tiktok_url: r.tiktok_url ? String(r.tiktok_url).trim() : "",
-      youtube_url: r.youtube_url ? String(r.youtube_url).trim() : "",
-      show_instagram: r.show_instagram !== false,
-      show_facebook: r.show_facebook !== false,
-      show_tiktok: r.show_tiktok !== false,
-      show_linkedin: r.show_linkedin !== false,
-      show_twitter: r.show_twitter !== false,
-      show_youtube: r.show_youtube !== false,
-      logo_light_url: r.logo_light_url || DEFAULT_SITE_SETTINGS.logo_light_url,
-      logo_dark_url: r.logo_dark_url || DEFAULT_SITE_SETTINGS.logo_dark_url,
-      header_cta_label: r.header_cta_label || DEFAULT_SITE_SETTINGS.header_cta_label,
-      footer_copyright_suffix:
-        r.footer_copyright_suffix || DEFAULT_SITE_SETTINGS.footer_copyright_suffix,
-      nav_links: parsedNav.length > 0 ? parsedNav : DEFAULT_SITE_SETTINGS.nav_links,
-      recaptcha_enabled: Boolean(r.recaptcha_enabled),
-      recaptcha_version: r.recaptcha_version === "v3" ? "v3" : "v2_checkbox",
-      recaptcha_site_key:
-        typeof r.recaptcha_site_key === "string" && r.recaptcha_site_key.trim()
-          ? r.recaptcha_site_key.trim()
-          : DEFAULT_SITE_SETTINGS.recaptcha_site_key,
-    };
-  } catch {
-    return DEFAULT_SITE_SETTINGS;
-  }
+  return getCachedSiteSettings();
 }

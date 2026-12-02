@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Briefcase, GraduationCap, Layers } from "lucide-react";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
+import { JsonLd } from "@/components/JsonLd";
 import {
   findSection,
   getCustomSections,
@@ -10,16 +11,29 @@ import {
   getSiteSettings,
   getWhatsAppHref,
 } from "@/lib/getPageData";
+import { resolveIcon } from "@/lib/iconMap";
 import { resolveDraftPreview } from "@/lib/previewHelper";
+import { buildPageMetadata, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "For Professionals",
-  description:
-    "Practical IAM training built around real enterprise scenarios: IAM Analyst Mentorship, Coaching and Interview Preparation, and the IAM Architect Pathway.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getPageData("for-professionals");
+  return buildPageMetadata({
+    title: pageData?.title?.replace(/\s*[—|-]\s*The IAM Lab$/i, "") || "For Professionals",
+    description:
+      pageData?.meta_description ||
+      "Practical IAM training built around real enterprise scenarios: IAM Analyst Mentorship, Coaching and Interview Preparation, and the IAM Architect Pathway.",
+    path: "/for-professionals",
+    keywords: [
+      "IAM Analyst Mentorship",
+      "Microsoft Entra ID Training",
+      "IAM Interview Preparation",
+      "IAM Architect Pathway",
+      "Learn Identity and Access Management",
+    ],
+  });
+}
 
 const PATHWAYS = [
   {
@@ -83,13 +97,31 @@ export default async function ForProfessionalsPage({
             description: String(item.description || fallback.description),
             ctaLabel: String(item.ctaLabel || fallback.ctaLabel || "Enquire"),
             href: String(item.href || fallback.href || "/contact?type=individual_learning"),
-            Icon: fallback.Icon,
+            Icon: resolveIcon(item.icon, fallback.Icon),
           };
         })
       : PATHWAYS;
 
+  const programsJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "The IAM Lab Professional Pathways",
+    url: `${SITE_URL}/for-professionals`,
+    itemListElement: pathways.map((p, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Course",
+        name: p.title,
+        description: p.description,
+        provider: { "@id": `${SITE_URL}/#organization` },
+      },
+    })),
+  };
+
   return (
     <>
+      <JsonLd data={programsJsonLd} />
       {allowDraft && pageData?.status === "draft" && (
         <div className="bg-[#D89A43] px-4 py-2 text-center font-mono text-xs font-bold text-[#0B1424] uppercase">
           CMS Draft Preview Active &mdash; Unpublished preview mode
@@ -100,14 +132,14 @@ export default async function ForProfessionalsPage({
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-16 text-white sm:py-24">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <Image
-            src="/brand/iam-academy-hero.jpg"
+            src={heroSec?.bgImage || "/brand/iam-academy-hero.jpg"}
             alt=""
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center opacity-35"
+            className="object-cover object-center opacity-40"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/80 to-[#14243B]/75" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/78 to-[#14243B]/75" />
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="max-w-3xl">
@@ -127,16 +159,16 @@ export default async function ForProfessionalsPage({
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
-                href="/contact?type=individual_learning"
+                href={heroSec?.ctaPrimary?.href || "/contact?type=individual_learning"}
                 className="inline-flex items-center justify-center bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#c58832]"
               >
-                Book a Career Consultation
+                {heroSec?.ctaPrimary?.label || "Book a Career Consultation"}
               </Link>
               <Link
-                href="/books"
+                href={heroSec?.ctaSecondary?.href || "/books"}
                 className="inline-flex items-center justify-center border border-white/25 px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:border-[#D89A43]"
               >
-                Explore Books &amp; Guides
+                {heroSec?.ctaSecondary?.label || "Explore Books & Guides"}
               </Link>
             </div>
           </div>
@@ -148,10 +180,10 @@ export default async function ForProfessionalsPage({
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
-              Learning &amp; Mentorship Programmes
+              {pathwaysSec?.badge || "Learning & Mentorship Programmes"}
             </p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
-              Structured pathways for every stage
+              {pathwaysSec?.headline || "Structured pathways for every stage"}
             </h2>
           </div>
 
@@ -202,7 +234,10 @@ export default async function ForProfessionalsPage({
           <div className="mt-8 rounded-sm border border-slate-200 bg-white p-5">
             <p className="text-xs leading-relaxed text-[#718096] sm:text-sm">
               <strong className="font-semibold text-[#0B1424]">Transparency notice:</strong>{" "}
-              Training builds real capability. It does not guarantee a job, certification or a specific career outcome.
+              {String(
+                pathwaysSec?.summary ||
+                  "Training builds real capability. It does not guarantee a job, certification or a specific career outcome."
+              )}
             </p>
           </div>
         </div>

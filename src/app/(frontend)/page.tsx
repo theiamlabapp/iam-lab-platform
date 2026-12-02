@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -13,7 +14,8 @@ import {
   Users,
   Workflow,
 } from "lucide-react";
-import { BooksShowcase } from "@/components/BooksShowcase";
+import { BooksShowcase, DEFAULT_BOOKS, type BookItem } from "@/components/BooksShowcase";
+import { CmsIcon } from "@/components/CmsIcon";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
 import { HomeHero } from "@/components/HomeHero";
 import { FadeIn } from "@/components/MotionWrappers";
@@ -26,10 +28,25 @@ import {
   getSiteSettings,
   getWhatsAppHref,
 } from "@/lib/getPageData";
+import { resolveIcon } from "@/lib/iconMap";
 import { resolveDraftPreview } from "@/lib/previewHelper";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getPageData("home");
+  return buildPageMetadata({
+    title:
+      pageData?.title ||
+      "The IAM Lab — International Identity Security & IAM Education",
+    description:
+      pageData?.meta_description ||
+      "The IAM Lab helps organisations strengthen identity security and automate access management while equipping professionals with practical IAM skills.",
+    path: "/",
+    useTitleTemplate: false,
+  });
+}
 
 const SIX_WAYS_WE_WORK = [
   {
@@ -130,6 +147,25 @@ const PROFESSIONAL_PATHWAYS = [
   },
 ];
 
+const TALENT_PARTNERS_CARDS = [
+  {
+    badge: "Workforce Solutions",
+    title: "Looking for IAM talent?",
+    description:
+      "We connect skilled IAM professionals with recruiters and organisations that need specialist identity security talent. Tell us the roles you are hiring for.",
+    ctaLabel: "Share a hiring need",
+    href: "/contact?type=enterprise_consulting",
+  },
+  {
+    badge: "Strategic Collaboration",
+    title: "Partner with The IAM Lab",
+    description:
+      "We welcome collaboration with technology vendors, businesses, consulting firms and recruitment partners seeking IAM expertise.",
+    ctaLabel: "Start a partnership conversation",
+    href: "/contact?type=enterprise_consulting",
+  },
+];
+
 const HOW_WE_WORK = [
   {
     title: "Practical first",
@@ -165,6 +201,7 @@ const BUILTIN_HOME_SECTIONS = new Set([
   "books_showcase",
   "talent_partnerships",
   "about_overview",
+  "how_we_work",
   "closing_cta",
 ]);
 
@@ -187,13 +224,14 @@ export default async function HomePage({
   const booksSec = findSection(pageData, "books_showcase");
   const partnersSec = findSection(pageData, "talent_partnerships");
   const aboutSec = findSection(pageData, "about_overview");
+  const howSec = findSection(pageData, "how_we_work");
   const closingSec = findSection(pageData, "closing_cta");
   const customSections = getCustomSections(pageData, BUILTIN_HOME_SECTIONS);
 
   const waysItems =
     Array.isArray(waysSec?.items) && waysSec.items.length > 0
       ? waysSec.items.map((item, idx) => ({
-          number: String(item.number || `0${idx + 1}`),
+          number: String(item.number || item.num || `0${idx + 1}`),
           title: String(item.title || SIX_WAYS_WE_WORK[idx]?.title || ""),
           description: String(
             item.description || SIX_WAYS_WE_WORK[idx]?.description || ""
@@ -209,7 +247,7 @@ export default async function HomePage({
           return {
             title: String(item.title || fallback.title),
             description: String(item.description || fallback.description),
-            Icon: fallback.Icon,
+            Icon: resolveIcon(item.icon, fallback.Icon),
           };
         })
       : ORGANISATION_CAPABILITIES;
@@ -232,6 +270,47 @@ export default async function HomePage({
           ),
         }))
       : PROFESSIONAL_PATHWAYS;
+
+  const booksItems: BookItem[] =
+    Array.isArray(booksSec?.items) && booksSec.items.length > 0
+      ? booksSec.items.map((item, idx) => {
+          const fallback = DEFAULT_BOOKS[idx % DEFAULT_BOOKS.length];
+          return {
+            id: String(item.id || fallback.id),
+            title: String(item.title || fallback.title),
+            series: String(item.series || fallback.series),
+            description: String(item.description || fallback.description),
+            coverImage: String(item.coverImage || item.image || fallback.coverImage),
+            href: typeof item.href === "string" && item.href.trim() ? item.href.trim() : undefined,
+          };
+        })
+      : DEFAULT_BOOKS;
+
+  const partnerCards =
+    Array.isArray(partnersSec?.items) && partnersSec.items.length > 0
+      ? partnersSec.items.map((item, idx) => {
+          const fallback = TALENT_PARTNERS_CARDS[idx % TALENT_PARTNERS_CARDS.length];
+          return {
+            badge: String(item.badge || fallback.badge),
+            title: String(item.title || fallback.title),
+            description: String(item.description || fallback.description),
+            ctaLabel: String(item.ctaLabel || fallback.ctaLabel),
+            href: String(item.href || fallback.href),
+          };
+        })
+      : TALENT_PARTNERS_CARDS;
+
+  const howItems =
+    Array.isArray(howSec?.items) && howSec.items.length > 0
+      ? howSec.items.map((item, idx) => {
+          const fallback = HOW_WE_WORK[idx % HOW_WE_WORK.length];
+          return {
+            title: String(item.title || fallback.title),
+            description: String(item.description || fallback.description),
+            Icon: resolveIcon(item.icon, fallback.Icon),
+          };
+        })
+      : HOW_WE_WORK;
 
   return (
     <>
@@ -314,7 +393,7 @@ export default async function HomePage({
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-20 text-white sm:py-24">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <Image
-            src="/brand/enterprise-architecture.jpg"
+            src={orgSec?.bgImage || "/brand/enterprise-architecture.jpg"}
             alt=""
             fill
             sizes="100vw"
@@ -347,16 +426,16 @@ export default async function HomePage({
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
-                  href="/contact?type=enterprise_consulting"
+                  href={orgSec?.ctaPrimary?.href || "/contact?type=enterprise_consulting"}
                   className="inline-flex items-center justify-center border border-[#D89A43] bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#c58832]"
                 >
-                  Request a Consultation
+                  {orgSec?.ctaPrimary?.label || "Request a Consultation"}
                 </Link>
                 <Link
-                  href="/for-organisations"
+                  href={orgSec?.ctaSecondary?.href || "/for-organisations"}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-300 uppercase transition-colors hover:text-[#D89A43]"
                 >
-                  Explore Services <span>&rarr;</span>
+                  {orgSec?.ctaSecondary?.label || "Explore Services"} <span>&rarr;</span>
                 </Link>
               </div>
             </div>
@@ -439,7 +518,10 @@ export default async function HomePage({
           </div>
 
           <p className="mt-7 text-xs leading-relaxed text-[#718096]">
-            Training builds real capability. It does not guarantee a job, certification or a specific career outcome.
+            {String(
+              profSec?.summary ||
+                "Training builds real capability. It does not guarantee a job, certification or a specific career outcome."
+            )}
           </p>
         </div>
       </section>
@@ -462,23 +544,23 @@ export default async function HomePage({
 
             <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/books"
+                href={booksSec?.ctaSecondary?.href || "/books"}
                 className="inline-flex items-center justify-center border border-slate-300 bg-white px-5 py-3 text-xs font-bold tracking-[0.1em] text-[#0B1424] uppercase transition-colors hover:border-[#D89A43]"
               >
-                All Books
+                {booksSec?.ctaSecondary?.label || "All Books"}
               </Link>
               <a
-                href={siteSettings.selar_store_url}
+                href={booksSec?.ctaPrimary?.href || siteSettings.selar_store_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center bg-[#0B1424] px-5 py-3 text-xs font-bold tracking-[0.1em] text-white uppercase transition-colors hover:bg-[#14243B]"
               >
-                Visit the bookstore &rarr;
+                {booksSec?.ctaPrimary?.label || "Visit the bookstore"} &rarr;
               </a>
             </div>
           </div>
 
-          <BooksShowcase selarUrl={siteSettings.selar_store_url} />
+          <BooksShowcase books={booksItems} selarUrl={siteSettings.selar_store_url} />
         </div>
       </section>
 
@@ -496,47 +578,39 @@ export default async function HomePage({
           </h2>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="flex flex-col rounded-sm border border-slate-200 bg-white p-8 sm:p-10">
-              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#B07424] uppercase">
-                Workforce Solutions
-              </p>
-              <h3 className="mt-3 text-2xl font-bold text-[#0B1424]">
-                Looking for IAM talent?
-              </h3>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#718096] sm:text-base">
-                We connect skilled IAM professionals with recruiters and organisations that need specialist identity security talent. Tell us the roles you are hiring for.
-              </p>
-              <div className="mt-7">
-                <Link
-                  href="/contact?type=enterprise_consulting"
-                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#0B1424] uppercase transition-colors hover:text-[#B07424]"
-                >
-                  <span>Share a hiring need</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </Link>
+            {partnerCards.map((card, idx) => (
+              <div
+                key={card.title}
+                className={
+                  idx % 2 === 0
+                    ? "flex flex-col rounded-sm border border-slate-200 bg-white p-8 sm:p-10"
+                    : "flex flex-col rounded-sm border border-[#D89A43]/35 bg-[#FBF7EE] p-8 sm:p-10"
+                }
+              >
+                <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#B07424] uppercase">
+                  {card.badge}
+                </p>
+                <h3 className="mt-3 text-2xl font-bold text-[#0B1424]">
+                  {card.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#718096] sm:text-base">
+                  {card.description}
+                </p>
+                <div className="mt-7">
+                  <Link
+                    href={card.href}
+                    className={`inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] uppercase transition-colors ${
+                      idx % 2 === 0
+                        ? "text-[#0B1424] hover:text-[#B07424]"
+                        : "text-[#B07424] hover:text-[#0B1424]"
+                    }`}
+                  >
+                    <span>{card.ctaLabel}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </div>
               </div>
-            </div>
-
-            <div className="flex flex-col rounded-sm border border-[#D89A43]/35 bg-[#FBF7EE] p-8 sm:p-10">
-              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#B07424] uppercase">
-                Strategic Collaboration
-              </p>
-              <h3 className="mt-3 text-2xl font-bold text-[#0B1424]">
-                Partner with The IAM Lab
-              </h3>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#718096] sm:text-base">
-                We welcome collaboration with technology vendors, businesses, consulting firms and recruitment partners seeking IAM expertise.
-              </p>
-              <div className="mt-7">
-                <Link
-                  href="/contact?type=enterprise_consulting"
-                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#B07424] uppercase transition-colors hover:text-[#0B1424]"
-                >
-                  <span>Start a partnership conversation</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -566,28 +640,34 @@ export default async function HomePage({
               <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-xs">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
-                    <Target className="h-4.5 w-4.5" aria-hidden="true" />
+                    <CmsIcon name={aboutSec?.missionIcon} fallback={Target} className="h-4.5 w-4.5" />
                   </div>
                   <p className="font-mono text-xs font-bold tracking-[0.14em] text-[#B07424] uppercase">
-                    Our Mission
+                    {String(aboutSec?.missionLabel || "Our Mission")}
                   </p>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-[#0B1424] sm:text-base">
-                  To help organisations manage identities and access securely, and to equip IAM professionals with the skills and confidence to grow.
+                  {String(
+                    aboutSec?.missionBody ||
+                      "To help organisations manage identities and access securely, and to equip IAM professionals with the skills and confidence to grow."
+                  )}
                 </p>
               </div>
 
               <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-xs">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-[#F7F6F2] text-[#B07424]">
-                    <Compass className="h-4.5 w-4.5" aria-hidden="true" />
+                    <CmsIcon name={aboutSec?.visionIcon} fallback={Compass} className="h-4.5 w-4.5" />
                   </div>
                   <p className="font-mono text-xs font-bold tracking-[0.14em] text-[#B07424] uppercase">
-                    Our Vision
+                    {String(aboutSec?.visionLabel || "Our Vision")}
                   </p>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-[#0B1424] sm:text-base">
-                  To be a trusted international identity security company, recognised for technical excellence, practical innovation and professional development.
+                  {String(
+                    aboutSec?.visionBody ||
+                      "To be a trusted international identity security company, recognised for technical excellence, practical innovation and professional development."
+                  )}
                 </p>
               </div>
             </div>
@@ -595,17 +675,17 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 8. How We Work — Distinct Section Using About Us Subtle Network Backdrop + Icons */}
+      {/* 8. How We Work — Subtle Network Backdrop + Icons + Where We Work */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-white py-20 sm:py-24">
         <SubtleNetworkBackdrop />
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <FadeIn className="mx-auto mb-12 max-w-2xl text-center">
             <span className="font-mono text-xs font-bold tracking-[0.25em] text-[#B07424] uppercase">
-              Operating Principles
+              {howSec?.badge || "Operating Principles"}
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
-              How we work
+              {howSec?.headline || "How we work"}
             </h2>
           </FadeIn>
 
@@ -615,7 +695,7 @@ export default async function HomePage({
           </p>
 
           <div className="-mx-5 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:grid md:grid-cols-2 md:gap-0 md:divide-y md:divide-slate-200 md:overflow-visible md:border md:border-slate-200 md:bg-white/85 md:px-0 md:pb-0 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            {HOW_WE_WORK.map((principle, idx) => {
+            {howItems.map((principle, idx) => {
               const PrincipleIcon = principle.Icon;
               return (
                 <div
@@ -642,11 +722,11 @@ export default async function HomePage({
           <div className="relative mt-14 overflow-hidden rounded-sm border border-[#14243B] bg-[#0B1424] p-8 text-white sm:p-10">
             <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
               <Image
-                src="/brand/office-architecture.jpg"
+                src={String(howSec?.whereBgImage || "/brand/office-architecture.jpg")}
                 alt=""
                 fill
                 sizes="100vw"
-                className="object-cover object-center opacity-20"
+                className="object-cover object-center opacity-22"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/95 via-[#0B1424]/85 to-[#14243B]/80" />
             </div>
@@ -654,28 +734,31 @@ export default async function HomePage({
             <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
                 <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D89A43] uppercase">
-                  Where We Work
+                  {String(howSec?.whereBadge || "Where We Work")}
                 </p>
                 <h3 className="mt-2 text-2xl font-bold text-white">
-                  International by design
+                  {String(howSec?.whereHeadline || "International by design")}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone.
+                  {String(
+                    howSec?.whereBody ||
+                      "Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone."
+                  )}
                 </p>
               </div>
               <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B]/90 px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
-                  United Kingdom
+                  {String(howSec?.whereLocation1 || "United Kingdom")}
                 </span>
                 <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B]/90 px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
-                  Nigeria
+                  {String(howSec?.whereLocation2 || "Nigeria")}
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#D89A43]/50 bg-[#14243B]/90 px-2.5 py-1.5 text-[10.5px] font-semibold text-[#D89A43] sm:px-4 sm:py-2 sm:text-xs">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
                   </span>
-                  <span>Online worldwide</span>
+                  <span>{String(howSec?.whereLiveLabel || "Online worldwide")}</span>
                 </span>
               </div>
             </div>
@@ -689,11 +772,11 @@ export default async function HomePage({
       <section className="relative overflow-hidden bg-[#14243B] py-16 text-white sm:py-20">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <Image
-            src="/brand/executive-consulting.jpg"
+            src={closingSec?.bgImage || "/brand/executive-consulting.jpg"}
             alt=""
             fill
             sizes="100vw"
-            className="object-cover object-center opacity-22"
+            className="object-cover object-center opacity-24"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#14243B]/86 to-[#0B1424]/90" />
         </div>
@@ -711,18 +794,18 @@ export default async function HomePage({
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
-              href="/contact"
+              href={closingSec?.ctaPrimary?.href || "/contact"}
               className="inline-flex items-center justify-center bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#c58832]"
             >
-              Talk to us
+              {closingSec?.ctaPrimary?.label || "Talk to us"}
             </Link>
             <a
-              href={whatsappHref}
+              href={closingSec?.ctaSecondary?.href || whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center border border-white/30 bg-[#0B1424]/40 px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:border-[#D89A43] hover:text-[#D89A43]"
             >
-              Message us on WhatsApp
+              {closingSec?.ctaSecondary?.label || "Message us on WhatsApp"}
             </a>
           </div>
         </div>

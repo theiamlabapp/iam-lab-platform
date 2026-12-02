@@ -7,7 +7,9 @@ import { Suspense } from "react";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { BackToTopButton } from "@/components/BackToTopButton";
 import { NavigationProgress } from "@/components/NavigationProgress";
+import { JsonLd } from "@/components/JsonLd";
 import { getSiteSettings, getWhatsAppHref } from "@/lib/getPageData";
+import { GLOBAL_KEYWORDS, SITE_URL } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,10 +23,8 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-const SITE_URL = "https://www.theiamlab.com";
 const PAGE_TITLE = "The IAM Lab — International Identity Security & IAM Education";
 const PAGE_DESCRIPTION =
   "The IAM Lab helps organisations strengthen identity security and automate access management while equipping professionals with practical IAM skills.";
@@ -38,19 +38,7 @@ export const metadata: Metadata = {
   },
   description: PAGE_DESCRIPTION,
   applicationName: "The IAM Lab",
-  keywords: [
-    "Identity and Access Management",
-    "IAM Consulting",
-    "Identity Governance",
-    "IGA",
-    "PAM",
-    "Privileged Access Management",
-    "Microsoft Entra ID",
-    "Cloud IAM",
-    "IAM Academy",
-    "The IAM Lab",
-    "Chiemezie Uzoma",
-  ],
+  keywords: GLOBAL_KEYWORDS,
   alternates: {
     canonical: "/",
   },
@@ -98,6 +86,69 @@ export default async function FrontendRootLayout({
 }>) {
   const settings = await getSiteSettings();
   const whatsappHref = getWhatsAppHref(settings.whatsapp_number);
+  const sameAs = [
+    settings.show_linkedin && settings.linkedin_url,
+    settings.show_youtube && settings.youtube_url,
+    settings.show_facebook && settings.facebook_url,
+    settings.show_instagram && settings.instagram_url,
+    settings.show_twitter && settings.twitter_url,
+    settings.show_tiktok && settings.tiktok_url,
+  ].filter((u): u is string => typeof u === "string" && u.startsWith("http"));
+
+  const organizationGraph: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Organization", "ProfessionalService", "EducationalOrganization"],
+        "@id": `${SITE_URL}/#organization`,
+        name: settings.company_name || "The IAM Lab",
+        url: SITE_URL,
+        logo: `${SITE_URL}/brand/the-iam-lab-logo.png`,
+        image: OG_IMAGE_URL,
+        description: PAGE_DESCRIPTION,
+        email: settings.official_email,
+        telephone: settings.phone || "+44 7780 292398",
+        areaServed: [
+          { "@type": "Country", name: "United Kingdom" },
+          { "@type": "Country", name: "Nigeria" },
+          { "@type": "Place", name: "Worldwide" },
+        ],
+        knowsAbout: [
+          "Identity and Access Management",
+          "Microsoft Entra ID",
+          "Active Directory",
+          "Identity Governance and Administration",
+          "Privileged Access Management",
+          "Joiner Mover Leaver Automation",
+          "Microsoft Graph and PowerShell",
+          "Okta",
+          "SailPoint",
+          "Saviynt",
+          "CyberArk",
+          "Agentic AI for IAM",
+        ],
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            contactType: "customer service",
+            email: settings.official_email,
+            telephone: settings.phone || "+44 7780 292398",
+            availableLanguage: ["English"],
+            areaServed: ["GB", "NG", "Worldwide"],
+          },
+        ],
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: settings.company_name || "The IAM Lab",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "en-GB",
+      },
+    ],
+  };
 
   return (
     <html
@@ -105,6 +156,7 @@ export default async function FrontendRootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#0B1424] text-slate-100 selection:bg-[#d6a15c]/30 selection:text-[#d6a15c]">
+        <JsonLd data={organizationGraph} />
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>

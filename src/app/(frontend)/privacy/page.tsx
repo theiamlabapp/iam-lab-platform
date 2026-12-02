@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/getPageData";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Notice",
   description:
     "How The IAM Lab collects, handles, and protects personal information submitted via our website.",
-};
+  path: "/privacy",
+});
 
 export default async function PrivacyPage() {
   const settings = await getSiteSettings();

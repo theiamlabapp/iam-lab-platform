@@ -4,6 +4,7 @@ import { Globe, Mail, MessageCircle, Phone } from "lucide-react";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
+import { JsonLd } from "@/components/JsonLd";
 import { SocialLinksBar } from "@/components/SocialLinksBar";
 import {
   findSection,
@@ -13,15 +14,20 @@ import {
   getWhatsAppHref,
 } from "@/lib/getPageData";
 import { resolveDraftPreview } from "@/lib/previewHelper";
+import { buildPageMetadata, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Send an enquiry to The IAM Lab or connect directly via our official channels. Working internationally from the United Kingdom and Nigeria.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getPageData("contact");
+  return buildPageMetadata({
+    title: pageData?.title?.replace(/\s*[—|-]\s*The IAM Lab$/i, "") || "Contact",
+    description:
+      pageData?.meta_description ||
+      "Send an enquiry to The IAM Lab or connect directly via our official channels. Working internationally from the United Kingdom and Nigeria.",
+    path: "/contact",
+  });
+}
 
 const BUILTIN_CONTACT_SECTIONS = new Set(["hero", "form_intro"]);
 
@@ -43,6 +49,15 @@ export default async function ContactPage({
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact The IAM Lab",
+          url: `${SITE_URL}/contact`,
+          mainEntity: { "@id": `${SITE_URL}/#organization` },
+        }}
+      />
       {allowDraft && pageData?.status === "draft" && (
         <div className="bg-[#D89A43] px-4 py-2 text-center font-mono text-xs font-bold text-[#0B1424] uppercase">
           CMS Draft Preview Active &mdash; Unpublished preview mode
@@ -53,12 +68,12 @@ export default async function ContactPage({
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-16 text-white sm:py-20">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <Image
-            src="/brand/contact-advisory.jpg"
+            src={heroSec?.bgImage || "/brand/contact-advisory.jpg"}
             alt=""
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center opacity-32"
+            className="object-cover object-center opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/84 to-[#14243B]/75" />
         </div>

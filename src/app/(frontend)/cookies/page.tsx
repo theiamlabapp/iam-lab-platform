@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Cookie Notice",
   description:
     "How The IAM Lab uses strictly necessary security and functional cookies.",
-};
+  path: "/cookies",
+});
 
 export default function CookiesPage() {
   return (

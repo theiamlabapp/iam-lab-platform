@@ -24,16 +24,22 @@ import {
   getWhatsAppHref,
   resolveCtaHref,
 } from "@/lib/getPageData";
+import { resolveIcon } from "@/lib/iconMap";
 import { resolveDraftPreview } from "@/lib/previewHelper";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "About Us | Enterprise Identity Security & Practical Learning",
-  description:
-    "Learn about The IAM Lab, our mission, guiding principles, and leadership in Identity and Access Management consulting and capability development.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getPageData("about");
+  return buildPageMetadata({
+    title: pageData?.title?.replace(/\s*[—|-]\s*The IAM Lab$/i, "") || "About Us",
+    description:
+      pageData?.meta_description ||
+      "The IAM Lab is an international identity security company and IAM education provider operating across the United Kingdom, Nigeria, and online worldwide.",
+    path: "/about",
+  });
+}
 
 const PRINCIPLES = [
   {
@@ -107,6 +113,7 @@ const BUILTIN_ABOUT_SECTIONS = new Set([
   "leadership_profile",
   "principles_list",
   "industries_sectors",
+  "where_we_work",
   "closing_cta",
 ]);
 
@@ -126,6 +133,7 @@ export default async function AboutPage({
   const missionSec = findSection(pageData, "mission_vision");
   const principlesSec = findSection(pageData, "principles_list");
   const sectorsSec = findSection(pageData, "industries_sectors");
+  const whereSec = findSection(pageData, "where_we_work");
   const closingSec = findSection(pageData, "closing_cta");
   const customSections = getCustomSections(pageData, BUILTIN_ABOUT_SECTIONS);
 
@@ -137,7 +145,7 @@ export default async function AboutPage({
             id: String(item.id || fallback.id),
             title: String(item.title || fallback.title),
             description: String(item.description || fallback.description),
-            Icon: fallback.Icon,
+            Icon: resolveIcon(item.icon, fallback.Icon),
           };
         })
       : PRINCIPLES;
@@ -151,7 +159,7 @@ export default async function AboutPage({
             sector: String(item.sector || item.title || fallback.sector),
             context: String(item.context || fallback.context),
             focus: String(item.focus || item.description || fallback.focus),
-            Icon: fallback.Icon,
+            Icon: resolveIcon(item.icon, fallback.Icon),
           };
         })
       : TARGET_SECTORS;
@@ -351,32 +359,43 @@ export default async function AboutPage({
       {/* Where We Work — International by Design */}
       <section className="border-b border-slate-200 bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="rounded-sm border border-[#14243B] bg-[#0B1424] p-8 text-white sm:p-10">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="relative overflow-hidden rounded-sm border border-[#14243B] bg-[#0B1424] p-8 text-white sm:p-10">
+            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+              <Image
+                src={whereSec?.bgImage || "/brand/office-architecture.jpg"}
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover object-center opacity-22"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/95 via-[#0B1424]/85 to-[#14243B]/80" />
+            </div>
+            <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
                 <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D89A43] uppercase">
-                  Where We Work
+                  {whereSec?.badge || "Where We Work"}
                 </p>
                 <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
-                  International by design
+                  {whereSec?.headline || "International by design"}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone.
+                  {whereSec?.subheadline ||
+                    "Based in the United Kingdom and Nigeria. Training is delivered live online and digital resources are available worldwide. Consulting is delivered remotely, scoped around your time zone."}
                 </p>
               </div>
               <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B] px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
-                  United Kingdom
+                  {String(whereSec?.location1 || "United Kingdom")}
                 </span>
                 <span className="whitespace-nowrap rounded-[6px] border border-white/20 bg-[#14243B] px-2.5 py-1.5 text-[10.5px] font-semibold text-white sm:px-4 sm:py-2 sm:text-xs">
-                  Nigeria
+                  {String(whereSec?.location2 || "Nigeria")}
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#D89A43]/50 bg-[#14243B] px-2.5 py-1.5 text-[10.5px] font-semibold text-[#D89A43] sm:px-4 sm:py-2 sm:text-xs">
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
                   </span>
-                  <span>Online worldwide</span>
+                  <span>{String(whereSec?.liveLabel || "Online worldwide")}</span>
                 </span>
               </div>
             </div>

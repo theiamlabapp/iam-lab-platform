@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import type { CollectionConfig } from "payload";
 import { isAdminAccess, isEditorialAccess } from "../access/roles";
 
@@ -87,6 +87,7 @@ export const Pages: CollectionConfig = {
     afterChange: [
       ({ doc }) => {
         try {
+          revalidateTag("cms-content", { expire: 0 });
           revalidatePath("/", "layout");
           revalidatePath("/");
           revalidatePath("/for-organisations");
@@ -106,6 +107,7 @@ export const Pages: CollectionConfig = {
     afterDelete: [
       () => {
         try {
+          revalidateTag("cms-content", { expire: 0 });
           revalidatePath("/", "layout");
           revalidatePath("/");
           revalidatePath("/for-organisations");

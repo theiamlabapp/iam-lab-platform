@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/getPageData";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms and Refund Policy",
   description:
     "Scope terms, digital publication terms, and training refund policy for The IAM Lab.",
-};
+  path: "/terms",
+});
 
 export default async function TermsPage() {
   const settings = await getSiteSettings();

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useDocumentInfo, useField } from "@payloadcms/ui";
+import { ICON_OPTIONS } from "@/lib/iconMap";
 import { AdminComponentErrorBoundary } from "./AdminComponentErrorBoundary";
 
 interface PickerAsset {
@@ -86,6 +87,22 @@ function getSectionTitle(sec: Record<string, unknown>, idx: number): string {
   const t = String(sec.type || "custom");
   const map: Record<string, string> = {
     hero: "Hero Banner",
+    ways_we_work: "What We Do (Six Ways We Work)",
+    for_organisations: "For Organisations",
+    for_professionals: "For Professionals",
+    books_showcase: "Books Showcase",
+    books_list: "Books & Publications",
+    trust_highlights: "Verified Adoption (1,000+ Sold)",
+    reader_reviews: "Reader Reviews",
+    talent_partnerships: "Talent & Partnerships",
+    about_overview: "About & Mission / Vision",
+    how_we_work: "How We Work & Where We Work",
+    where_we_work: "Where We Work Banner",
+    capabilities: "Enterprise Capabilities",
+    platforms_band: "Supported Identity Ecosystems",
+    delivery_model: "How Consulting Works",
+    pathways: "Professional Pathways",
+    tracks: "Talent & Partnership Tracks",
     challenges_ledger: "Identity Challenges",
     identity_fabric: "Identity Fabric Diagram",
     advisory_editorial: "Practical Approach Split",
@@ -94,19 +111,19 @@ function getSectionTitle(sec: Record<string, unknown>, idx: number): string {
     delivery_timeline: "Delivery Model Stages",
     academy_feature: "IAM Academy Feature",
     closing_cta: "Closing CTA Banner",
-    mission_vision: "Mission, Vision & Approach",
+    mission_vision: "Mission & Vision",
     leadership_profile: "Executive Leadership",
-    principles_list: "What Guides Our Work",
+    principles_list: "Operating Principles",
     industries_sectors: "Industries & Markets",
     future_capability: "Future Capability Notice",
     learning_pathways: "Academy Pathways",
     learning_formats: "Academy Learning Formats",
     selar_bookstore: "Selar Bookstore Card",
     integrity_notice: "Learning Integrity Notice",
-    faqs_list: "Academy FAQs",
+    faqs_list: "FAQs",
     contact_tracks: "Enquiry Route Cards",
-    form_intro: "Consultation Form Header",
-    office_map: "London Headquarters Map",
+    form_intro: "Contact Form Header",
+    office_map: "Map Section",
     editorial_feature: "Custom Editorial Block",
   };
   return `${String(idx + 1).padStart(2, "0")} · ${map[t] || t}`;
@@ -114,6 +131,86 @@ function getSectionTitle(sec: Record<string, unknown>, idx: number): string {
 
 function getNewItemTemplate(secType: string, nextIdx: number): Record<string, unknown> {
   switch (secType) {
+    case "ways_we_work":
+      return {
+        number: `0${nextIdx}`,
+        title: "New Practice Pillar",
+        description: "Short summary of capabilities delivered under this pillar.",
+      };
+    case "for_organisations":
+      return {
+        title: "New Capability",
+        description: "Focused consulting capability summary.",
+        icon: "shield-check",
+      };
+    case "capabilities":
+      return {
+        number: `0${nextIdx}`,
+        title: "New Capability",
+        summary: "Concise value headline.",
+        detail: "Detailed technical and operational delivery scope.",
+        icon: "shield-check",
+      };
+    case "delivery_model":
+      return {
+        step: `0${nextIdx}`,
+        title: "Consulting Stage",
+        detail: "Description of milestone deliverables and handover.",
+        icon: "layers",
+      };
+    case "for_professionals":
+    case "pathways":
+      return {
+        audience: "TARGET LEARNERS",
+        title: "New Learning Pathway",
+        duration: "6 weeks · Live online",
+        description: "Practical scenario-based training details.",
+        ctaLabel: "Ask about the next intake",
+        href: "/contact?type=individual_learning",
+        icon: "graduation-cap",
+      };
+    case "books_showcase":
+    case "books_list":
+      return {
+        id: `book-${nextIdx}`,
+        series: "TECHNICAL SERIES",
+        title: "New IAM Publication",
+        description: "Scenario-led practical IAM engineering and interview guide.",
+        coverImage: "/brand/book-entra-interview.jpg",
+        href: "https://selar.com/m/TheIAMLab",
+      };
+    case "trust_highlights":
+      return {
+        metric: "1,000+",
+        label: "Adoption Milestone",
+        detail: "Verified reader adoption milestone summary.",
+        icon: "award",
+      };
+    case "reader_reviews":
+      return {
+        quote: "Clear, scenario-led guidance applicable to real-world identity engineering.",
+        reader: "R.M.",
+        role: "IAM Engineer · United Kingdom",
+        book: "Microsoft Entra ID Interview Questions and Answers",
+      };
+    case "talent_partnerships":
+    case "tracks":
+      return {
+        badge: `0${nextIdx} // Track`,
+        title: "New Collaboration Track",
+        description: "Details on how organisations and partners can collaborate.",
+        ctaLabel: "Start a conversation",
+        href: "/contact?type=enterprise_consulting",
+        icon: "handshake",
+      };
+    case "how_we_work":
+    case "principles_list":
+      return {
+        id: `principle_${nextIdx}`,
+        title: "Operating Principle",
+        description: "How this principle guides every engagement.",
+        icon: "shield-check",
+      };
     case "leadership_profile":
       return {
         name: "Leadership Member",
@@ -148,18 +245,13 @@ function getNewItemTemplate(secType: string, nextIdx: number): Record<string, un
         audience: "Target learners",
         focus: "Key topics and practical scenario focus.",
       };
-    case "principles_list":
-      return {
-        id: `principle_${nextIdx}`,
-        title: "Guiding Principle",
-        description: "How this principle informs client engagements.",
-      };
     case "industries_sectors":
       return {
         id: `sector_${nextIdx}`,
         context: "Target Sector",
         sector: "Sector Name",
         focus: "Relevant identity governance and access focus.",
+        icon: "building-2",
       };
     case "delivery_timeline":
       return {
@@ -182,8 +274,13 @@ const ITEM_FIELD_CONFIG: Array<{
   label: string;
   multiline?: boolean;
   isImage?: boolean;
+  isIcon?: boolean;
 }> = [
+  { key: "number", label: "Card Number (e.g. 01)" },
+  { key: "step", label: "Stage Number (e.g. 01)" },
+  { key: "metric", label: "Headline Metric (e.g. 1,000+)" },
   { key: "badge", label: "Badge / Eyebrow Label" },
+  { key: "series", label: "Series Label" },
   { key: "code", label: "Code Identifier" },
   { key: "tier", label: "Tier Label" },
   { key: "shortTitle", label: "Tab / Short Label" },
@@ -192,16 +289,22 @@ const ITEM_FIELD_CONFIG: Array<{
   { key: "sector", label: "Industry Sector" },
   { key: "name", label: "Name / Heading" },
   { key: "title", label: "Title" },
-  { key: "label", label: "Card Label" },
-  { key: "role", label: "Role / Title" },
+  { key: "label", label: "Label" },
+  { key: "duration", label: "Duration / Format" },
+  { key: "role", label: "Role / Region" },
+  { key: "reader", label: "Reader Initials / Name" },
+  { key: "book", label: "Book Referenced" },
   { key: "initials", label: "Monogram Initials" },
   { key: "audience", label: "Target Audience" },
   { key: "output", label: "Focus Output Label" },
+  { key: "icon", label: "Card Icon", isIcon: true },
   { key: "ctaLabel", label: "Button Label" },
   { key: "href", label: "Destination Link" },
+  { key: "coverImage", label: "Book Cover Artwork", isImage: true },
   { key: "image", label: "Section Photograph", isImage: true },
   { key: "photoUrl", label: "Portrait Photograph (Optional)", isImage: true },
   { key: "imageAlt", label: "Image Alternative Text (Accessibility)" },
+  { key: "quote", label: "Reader Review Quote", multiline: true },
   { key: "summary", label: "Summary", multiline: true },
   { key: "description", label: "Description", multiline: true },
   { key: "detail", label: "Detail", multiline: true },
@@ -777,9 +880,159 @@ function SectionsVisualEditorInner({
               </div>
             )}
 
+            {("summary" in currentSec || currentSec.type === "for_professionals" || currentSec.type === "pathways") && (
+              <div>
+                <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase", marginBottom: "4px" }}>
+                  Section Notice / Transparency Disclaimer
+                </label>
+                <textarea
+                  rows={2}
+                  value={String(currentSec.summary || "")}
+                  onChange={(e) => updateSection(safeActiveIdx, "summary", e.target.value)}
+                  style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #CBD5E1", fontSize: "12px", lineHeight: 1.5, boxSizing: "border-box" }}
+                />
+              </div>
+            )}
+
+            {/* About Overview Mission & Vision Card Editor */}
+            {currentSec.type === "about_overview" && (
+              <div className="iam-form-grid-2" style={{ gap: "12px", backgroundColor: "#F8FAFC", border: "1px solid #E2E8F0", padding: "14px", borderRadius: "6px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <label style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+                    Mission Card Title &amp; Icon
+                  </label>
+                  <input
+                    type="text"
+                    value={String(currentSec.missionLabel || "Our Mission")}
+                    onChange={(e) => updateSection(safeActiveIdx, "missionLabel", e.target.value)}
+                    style={{ width: "100%", height: "34px", padding: "0 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                  />
+                  <select
+                    value={String(currentSec.missionIcon || "target")}
+                    onChange={(e) => updateSection(safeActiveIdx, "missionIcon", e.target.value)}
+                    style={{ width: "100%", height: "34px", padding: "0 8px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", backgroundColor: "#FFFFFF" }}
+                  >
+                    {ICON_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                  <textarea
+                    rows={3}
+                    value={String(currentSec.missionBody || "")}
+                    onChange={(e) => updateSection(safeActiveIdx, "missionBody", e.target.value)}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                  />
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <label style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
+                    Vision Card Title &amp; Icon
+                  </label>
+                  <input
+                    type="text"
+                    value={String(currentSec.visionLabel || "Our Vision")}
+                    onChange={(e) => updateSection(safeActiveIdx, "visionLabel", e.target.value)}
+                    style={{ width: "100%", height: "34px", padding: "0 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                  />
+                  <select
+                    value={String(currentSec.visionIcon || "compass")}
+                    onChange={(e) => updateSection(safeActiveIdx, "visionIcon", e.target.value)}
+                    style={{ width: "100%", height: "34px", padding: "0 8px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", backgroundColor: "#FFFFFF" }}
+                  >
+                    {ICON_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                  <textarea
+                    rows={3}
+                    value={String(currentSec.visionBody || "")}
+                    onChange={(e) => updateSection(safeActiveIdx, "visionBody", e.target.value)}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Where We Work Banner Editor inside How We Work or standalone */}
+            {(currentSec.type === "how_we_work" || currentSec.type === "where_we_work") && (
+              <div style={{ backgroundColor: "#F8FAFC", border: "1px solid #E2E8F0", padding: "16px", borderRadius: "6px", display: "flex", flexDirection: "column", gap: "10px" }}>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "#B07424", textTransform: "uppercase" }}>
+                  International by Design (Where We Work Banner)
+                </span>
+                <div className="iam-form-grid-2" style={{ gap: "10px" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "10px", fontWeight: 700, color: "#475569", textTransform: "uppercase", marginBottom: "4px" }}>Eyebrow</label>
+                    <input
+                      type="text"
+                      value={String(currentSec.whereBadge || currentSec.badge || "Where We Work")}
+                      onChange={(e) => updateSection(safeActiveIdx, currentSec.type === "where_we_work" ? "badge" : "whereBadge", e.target.value)}
+                      style={{ width: "100%", height: "34px", padding: "0 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "10px", fontWeight: 700, color: "#475569", textTransform: "uppercase", marginBottom: "4px" }}>Banner Heading</label>
+                    <input
+                      type="text"
+                      value={String(currentSec.whereHeadline || (currentSec.type === "where_we_work" ? currentSec.headline : "International by design"))}
+                      onChange={(e) => updateSection(safeActiveIdx, currentSec.type === "where_we_work" ? "headline" : "whereHeadline", e.target.value)}
+                      style={{ width: "100%", height: "34px", padding: "0 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "10px", fontWeight: 700, color: "#475569", textTransform: "uppercase", marginBottom: "4px" }}>Presence Copy</label>
+                  <textarea
+                    rows={2}
+                    value={String(currentSec.whereBody || (currentSec.type === "where_we_work" ? currentSec.subheadline : ""))}
+                    onChange={(e) => updateSection(safeActiveIdx, currentSec.type === "where_we_work" ? "subheadline" : "whereBody", e.target.value)}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", boxSizing: "border-box" }}
+                  />
+                </div>
+                <div className="iam-form-grid-3" style={{ gap: "8px" }}>
+                  <input
+                    type="text"
+                    placeholder="Location 1 (e.g. United Kingdom)"
+                    value={String(currentSec.whereLocation1 || currentSec.location1 || "United Kingdom")}
+                    onChange={(e) => updateSection(safeActiveIdx, currentSec.type === "where_we_work" ? "location1" : "whereLocation1", e.target.value)}
+                    style={{ height: "32px", padding: "0 8px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px" }}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Location 2 (e.g. Nigeria)"
+                    value={String(currentSec.whereLocation2 || currentSec.location2 || "Nigeria")}
+                    onChange={(e) => updateSection(safeActiveIdx, currentSec.type === "where_we_work" ? "location2" : "whereLocation2", e.target.value)}
+                    style={{ height: "32px", padding: "0 8px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px" }}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Live Badge (e.g. Online worldwide)"
+                    value={String(currentSec.whereLiveLabel || currentSec.liveLabel || "Online worldwide")}
+                    onChange={(e) => updateSection(safeActiveIdx, currentSec.type === "where_we_work" ? "liveLabel" : "whereLiveLabel", e.target.value)}
+                    style={{ height: "32px", padding: "0 8px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px" }}
+                  />
+                </div>
+                {currentSec.type === "how_we_work" && (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingTop: "6px" }}>
+                    <span style={{ fontSize: "11px", color: "#475569" }}>
+                      Banner Photo: <strong>{String(currentSec.whereBgImage || "/brand/office-architecture.jpg").split("/").pop()}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openPicker("whereBgImage")}
+                      style={{ backgroundColor: "#0B1424", color: "#FFFFFF", border: "none", borderRadius: "6px", padding: "7px 14px", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
+                    >
+                      Change Banner Photo
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Background Image Picker Card */}
             {("bgImage" in currentSec ||
               currentSec.type === "hero" ||
+              currentSec.type === "for_organisations" ||
+              currentSec.type === "where_we_work" ||
               currentSec.type === "advisory_editorial" ||
               currentSec.type === "workforce_capabilities" ||
               currentSec.type === "academy_feature" ||
@@ -855,6 +1108,9 @@ function SectionsVisualEditorInner({
             {("ctaPrimary" in currentSec ||
               "ctaSecondary" in currentSec ||
               currentSec.type === "hero" ||
+              currentSec.type === "for_organisations" ||
+              currentSec.type === "books_showcase" ||
+              currentSec.type === "books_list" ||
               currentSec.type === "closing_cta" ||
               currentSec.type === "editorial_feature") && (
               <div className="iam-form-grid-2" style={{ gap: "14px" }}>
@@ -1021,8 +1277,8 @@ function SectionsVisualEditorInner({
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px", alignItems: "center" }}>
                         <span style={{ fontSize: "11px", fontWeight: 700, color: "#B07424" }}>
-                          ITEM {String(item.num || `0${iIdx + 1}`)} &middot;{" "}
-                          {String(item.shortTitle || item.name || item.title || item.sector || item.question || "")}
+                          ITEM {String(item.number || item.step || item.num || item.metric || `0${iIdx + 1}`)} &middot;{" "}
+                          {String(item.shortTitle || item.name || item.title || item.label || item.reader || item.sector || item.question || "")}
                         </span>
                         <button
                           type="button"
@@ -1035,6 +1291,29 @@ function SectionsVisualEditorInner({
 
                       <div className="iam-form-grid-2" style={{ gap: "10px" }}>
                         {ITEM_FIELD_CONFIG.filter((cfg) => cfg.key in item).map((cfg) => {
+                          if (cfg.isIcon) {
+                            return (
+                              <div key={cfg.key}>
+                                <label style={{ display: "block", fontSize: "10px", fontWeight: 700, color: "#475569", textTransform: "uppercase", marginBottom: "4px" }}>
+                                  {cfg.label}
+                                </label>
+                                <select
+                                  value={String(item[cfg.key] || "shield-check")}
+                                  onChange={(e) =>
+                                    updateArrayFieldItem(safeActiveIdx, "items", iIdx, cfg.key, e.target.value)
+                                  }
+                                  style={{ width: "100%", height: "34px", padding: "0 8px", borderRadius: "4px", border: "1px solid #CBD5E1", fontSize: "12px", backgroundColor: "#FFFFFF", boxSizing: "border-box" }}
+                                >
+                                  {ICON_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            );
+                          }
+
                           if (cfg.isImage) {
                             const imgVal = String(item[cfg.key] || "");
                             return (

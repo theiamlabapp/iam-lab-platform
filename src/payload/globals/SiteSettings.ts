@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import type { GlobalConfig } from "payload";
 import { isAdminAccess } from "../access/roles";
 
@@ -9,17 +9,20 @@ export const SiteSettings: GlobalConfig = {
     group: "Administration",
     hideAPIURL: true,
     description:
-      "Manage brand logos, navigation menu items, contact details, London office location, external links, and contact spam protection.",
+      "Manage brand logos, navigation menu items, contact details, global presence, external links, and contact spam protection.",
   },
   hooks: {
     afterChange: [
       () => {
         try {
+          revalidateTag("cms-content", { expire: 0 });
           revalidatePath("/", "layout");
           revalidatePath("/");
+          revalidatePath("/for-organisations");
+          revalidatePath("/for-professionals");
+          revalidatePath("/books");
+          revalidatePath("/talent-and-partnerships");
           revalidatePath("/about");
-          revalidatePath("/services");
-          revalidatePath("/academy");
           revalidatePath("/contact");
         } catch {
           // ignore outside HTTP request

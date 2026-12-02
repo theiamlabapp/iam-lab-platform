@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, BookOpenCheck, Globe, Layers, Quote, Star } from "lucide-react";
-import { BooksShowcase } from "@/components/BooksShowcase";
+import { BooksShowcase, DEFAULT_BOOKS, type BookItem } from "@/components/BooksShowcase";
 import { CustomCmsSections } from "@/components/CustomCmsSections";
+import { JsonLd } from "@/components/JsonLd";
 import {
   findSection,
   getCustomSections,
@@ -11,16 +12,31 @@ import {
   getSiteSettings,
   getWhatsAppHref,
 } from "@/lib/getPageData";
+import { resolveIcon } from "@/lib/iconMap";
 import { resolveDraftPreview } from "@/lib/previewHelper";
+import { buildPageMetadata, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Books & Technical Guides",
-  description:
-    "IAM books, technical lab guides, automation resources, and interview preparation materials published by The IAM Lab — 1,000+ copies sold worldwide.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getPageData("books");
+  return buildPageMetadata({
+    title:
+      pageData?.title?.replace(/\s*[—|-]\s*The IAM Lab$/i, "") ||
+      "Books & Technical Guides",
+    description:
+      pageData?.meta_description ||
+      "IAM books, Microsoft Entra ID lab guides, interview preparation mastery, and automation resources — 1,000+ copies sold worldwide.",
+    path: "/books",
+    keywords: [
+      "Microsoft Entra ID Interview Questions",
+      "IAM Engineer Interview Mastery",
+      "IAM Automation in Practice",
+      "Entra ID Lab Guide",
+      "Identity Security Books",
+    ],
+  });
+}
 
 const TRUST_HIGHLIGHTS = [
   {
@@ -73,7 +89,13 @@ const READER_REVIEWS = [
   },
 ];
 
-const BUILTIN_BOOKS_SECTIONS = new Set(["hero", "books_list", "closing_cta"]);
+const BUILTIN_BOOKS_SECTIONS = new Set([
+  "hero",
+  "books_list",
+  "trust_highlights",
+  "reader_reviews",
+  "closing_cta",
+]);
 
 export default async function BooksPage({
   searchParams,
@@ -88,10 +110,81 @@ export default async function BooksPage({
   const whatsappHref = getWhatsAppHref(siteSettings.whatsapp_number);
 
   const heroSec = findSection(pageData, "hero");
+  const booksSec = findSection(pageData, "books_list");
+  const trustSec = findSection(pageData, "trust_highlights");
+  const reviewsSec = findSection(pageData, "reader_reviews");
   const customSections = getCustomSections(pageData, BUILTIN_BOOKS_SECTIONS);
+
+  const booksItems: BookItem[] =
+    Array.isArray(booksSec?.items) && booksSec.items.length > 0
+      ? booksSec.items.map((item, idx) => {
+          const fallback = DEFAULT_BOOKS[idx % DEFAULT_BOOKS.length];
+          return {
+            id: String(item.id || fallback.id),
+            title: String(item.title || fallback.title),
+            series: String(item.series || fallback.series),
+            description: String(item.description || fallback.description),
+            coverImage: String(item.coverImage || item.image || fallback.coverImage),
+            href: typeof item.href === "string" && item.href.trim() ? item.href.trim() : undefined,
+          };
+        })
+      : DEFAULT_BOOKS;
+
+  const trustHighlights =
+    Array.isArray(trustSec?.items) && trustSec.items.length > 0
+      ? trustSec.items.map((item, idx) => {
+          const fallback = TRUST_HIGHLIGHTS[idx % TRUST_HIGHLIGHTS.length];
+          return {
+            metric: String(item.metric || fallback.metric),
+            label: String(item.label || fallback.label),
+            detail: String(item.detail || item.description || fallback.detail),
+            Icon: resolveIcon(item.icon, fallback.Icon),
+          };
+        })
+      : TRUST_HIGHLIGHTS;
+
+  const readerReviews =
+    Array.isArray(reviewsSec?.items) && reviewsSec.items.length > 0
+      ? reviewsSec.items.map((item, idx) => {
+          const fallback = READER_REVIEWS[idx % READER_REVIEWS.length];
+          return {
+            quote: String(item.quote || item.description || fallback.quote),
+            reader: String(item.reader || fallback.reader),
+            role: String(item.role || fallback.role),
+            book: String(item.book || fallback.book),
+          };
+        })
+      : READER_REVIEWS;
+
+  const booksJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "The IAM Lab Books & Technical Guides",
+    url: `${SITE_URL}/books`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: booksItems.map((book, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "Book",
+          name: book.title,
+          description: book.description,
+          publisher: { "@id": `${SITE_URL}/#organization` },
+          url: book.href || siteSettings.selar_store_url,
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "4.9",
+            reviewCount: Math.max(readerReviews.length, 3),
+          },
+        },
+      })),
+    },
+  };
 
   return (
     <>
+      <JsonLd data={booksJsonLd} />
       {allowDraft && pageData?.status === "draft" && (
         <div className="bg-[#D89A43] px-4 py-2 text-center font-mono text-xs font-bold text-[#0B1424] uppercase">
           CMS Draft Preview Active &mdash; Unpublished preview mode
@@ -102,12 +195,12 @@ export default async function BooksPage({
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1424] py-16 text-white sm:py-24">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <Image
-            src="/brand/academy-classroom.jpg"
+            src={heroSec?.bgImage || "/brand/academy-classroom.jpg"}
             alt=""
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center opacity-32"
+            className="object-cover object-center opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1424]/92 via-[#0B1424]/82 to-[#14243B]/78" />
         </div>
@@ -133,12 +226,12 @@ export default async function BooksPage({
             </div>
 
             <a
-              href={siteSettings.selar_store_url}
+              href={heroSec?.ctaPrimary?.href || siteSettings.selar_store_url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center justify-center bg-[#D89A43] px-6 py-3.5 text-xs font-bold tracking-[0.12em] text-[#0B1424] uppercase transition-colors hover:bg-[#c58832]"
             >
-              Visit the bookstore &rarr;
+              {heroSec?.ctaPrimary?.label || "Visit the bookstore"} &rarr;
             </a>
           </div>
         </div>
@@ -148,6 +241,7 @@ export default async function BooksPage({
       <section className="border-b border-slate-200 bg-[#F7F6F2] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <BooksShowcase
+            books={booksItems}
             selarUrl={siteSettings.selar_store_url}
             showDescriptions
           />
@@ -160,14 +254,15 @@ export default async function BooksPage({
           <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-8 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
-                Verified Reader Adoption
+                {trustSec?.badge || "Verified Reader Adoption"}
               </p>
               <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#0B1424] sm:text-3xl">
-                1,000+ copies sold across global IAM teams
+                {trustSec?.headline || "1,000+ copies sold across global IAM teams"}
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-[#718096]">
-              Trusted by practitioners building real-world capability across Microsoft Entra ID, governance, automation, and interviews.
+              {trustSec?.subheadline ||
+                "Trusted by practitioners building real-world capability across Microsoft Entra ID, governance, automation, and interviews."}
             </p>
           </div>
 
@@ -177,7 +272,7 @@ export default async function BooksPage({
           </p>
 
           <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-8 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
-            {TRUST_HIGHLIGHTS.map((item) => {
+            {trustHighlights.map((item) => {
               const ItemIcon = item.Icon;
               return (
                 <div
@@ -212,11 +307,11 @@ export default async function BooksPage({
             <div className="flex items-center gap-3">
               <span className="h-px w-8 bg-[#D89A43]" aria-hidden="true" />
               <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[#B07424] uppercase">
-                Reader Reviews
+                {reviewsSec?.badge || "Reader Reviews"}
               </p>
             </div>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1424] sm:text-4xl">
-              What IAM practitioners say
+              {reviewsSec?.headline || "What IAM practitioners say"}
             </h2>
           </div>
 
@@ -226,9 +321,9 @@ export default async function BooksPage({
           </p>
 
           <div className="-mx-5 mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
-            {READER_REVIEWS.map((review) => (
+            {readerReviews.map((review) => (
               <div
-                key={review.reader}
+                key={`${review.reader}-${review.book}`}
                 className="flex w-[84%] shrink-0 snap-start flex-col rounded-sm border border-slate-200 bg-white p-7 shadow-xs sm:w-[62%] md:w-auto md:shrink"
               >
                 <div className="flex items-center justify-between">
@@ -260,24 +355,26 @@ export default async function BooksPage({
           <div className="mt-12 flex flex-col justify-between gap-6 rounded-sm border border-slate-200 bg-white p-8 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-xl font-bold text-[#0B1424]">
-                Need guidance choosing the right publication or pathway?
+                {booksSec?.headline ||
+                  "Need guidance choosing the right publication or pathway?"}
               </h2>
               <p className="mt-1.5 text-sm text-[#718096]">
-                Speak with our team or explore our live mentorship programmes for professionals.
+                {booksSec?.subheadline ||
+                  "Speak with our team or explore our live mentorship programmes for professionals."}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/for-professionals"
+                href={booksSec?.ctaSecondary?.href || "/for-professionals"}
                 className="inline-flex items-center justify-center border border-slate-300 px-5 py-3 text-xs font-bold tracking-[0.1em] text-[#0B1424] uppercase hover:border-[#D89A43]"
               >
-                For Professionals
+                {booksSec?.ctaSecondary?.label || "For Professionals"}
               </Link>
               <Link
-                href="/contact?type=individual_learning"
+                href={booksSec?.ctaPrimary?.href || "/contact?type=individual_learning"}
                 className="inline-flex items-center justify-center bg-[#0B1424] px-5 py-3 text-xs font-bold tracking-[0.1em] text-white uppercase hover:bg-[#14243B]"
               >
-                Talk to us
+                {booksSec?.ctaPrimary?.label || "Talk to us"}
               </Link>
             </div>
           </div>
